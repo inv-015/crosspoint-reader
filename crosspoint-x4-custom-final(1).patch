@@ -1,0 +1,1927 @@
+diff --git a/USER_GUIDE.md b/USER_GUIDE.md
+index c0c10fe..bed350a 100644
+--- a/USER_GUIDE.md
++++ b/USER_GUIDE.md
+@@ -37,6 +37,7 @@ Welcome to the **CrossPoint** firmware. This guide outlines the hardware control
+       - [Cover settings](#cover-settings)
+       - [Custom images](#custom-images)
+     - [3.8 Custom Fonts (SD Card)](#38-custom-fonts-sd-card)
++    - [3.9 Games](#39-games)
+   - [4. Reading Mode](#4-reading-mode)
+     - [Page Turning](#page-turning)
+     - [Chapter Navigation](#chapter-navigation)
+@@ -109,7 +110,11 @@ Upon turning the device on for the first time, you will be placed on the **[Home
+ 
+ ### 3.1 Home Screen
+ 
+-The Home screen is the main entry point to the firmware. From here you can navigate to **[Reading Mode](#4-reading-mode)** with the most recently read book, **[Browse Files](#33-browse-files-screen)**, the **[Library](#34-library-screen)**, **[File Transfer](#35-file-transfer-screen)**, or **[Settings](#36-settings)**.
++The Home screen is the main entry point to the firmware. From here you can navigate to **[Reading Mode](#4-reading-mode)** with the most recently read book, **[Browse Files](#33-browse-files-screen)**, the **[Library](#34-library-screen)**, **[File Transfer](#35-file-transfer-screen)**, **[Settings](#36-settings)**, or **Games**.
++
++The X4 Classic build also provides a **Home Theme** selector under **Settings → Display**. Choose the original Classic appearance or one of the monochrome Dune, Doctor Who, Star Wars, Harry Potter, Pac-Man, Sonic, and NASA accents. These decorations are limited to Home and the Settings section headers; the book-reading screen keeps its original appearance.
++
++The date and time appear on Home when the RTC has a valid time. Open **Settings → System → Clock** to choose the timezone and 12/24-hour format, or set the date and time manually. The X4 Classic's battery-backed RTC keeps the manually set time without Wi-Fi; NTP synchronization remains optional. The Home date/time is refreshed when the Home screen is drawn, avoiding a periodic wake-up just to update the e-paper display.
+ 
+ ### 3.2 Reading Mode
+ 
+@@ -630,6 +635,20 @@ See [docs/sd-card-fonts.md](./docs/sd-card-fonts.md) for full installation detai
+ 
+ ---
+ 
++### 3.9 Games
++
++The downstream X4 build includes a monochrome **Games → Snake** screen.
++
++- Open **Games** from Home, then select **Snake**.
++- Press **Confirm** to start, pause, or resume. Press **Back** to return to the Games menu.
++- Use the four directions to steer. The front Left/Right buttons and side Up/Down buttons follow the device's mapped input.
++- The game has ten phases. Each phase requires five food items; later phases add obstacles and increase the speed.
++- The game pauses automatically after 45 seconds without input. A ready or paused game can enter the normal device sleep mode.
++
++The game is optional and does not run on the sleep screen or while the device is asleep.
++
++---
++
+ ## 4. Reading Mode
+ 
+ Once you have opened a book, the button layout changes to facilitate reading.
+diff --git a/lib/I18n/translations/english.yaml b/lib/I18n/translations/english.yaml
+index 81d3edd..053822b 100644
+--- a/lib/I18n/translations/english.yaml
++++ b/lib/I18n/translations/english.yaml
+@@ -10,6 +10,8 @@ STR_ENTERING_SLEEP: "Going to sleep"
+ STR_BROWSE_FILES: "Browse Files"
+ STR_FILE_TRANSFER: "File Transfer"
+ STR_SETTINGS_TITLE: "Settings"
++STR_GAMES: "Games"
++STR_SNAKE: "Snake"
+ STR_CONTINUE_READING: "Continue Reading"
+ STR_RESUME: "Resume"
+ STR_NO_OPEN_BOOK: "No open book"
+@@ -426,7 +428,7 @@ STR_CLOCK_FORMAT: "Clock Format"
+ STR_CLOCK_FORMAT_24H: "24-hour"
+ STR_CLOCK_FORMAT_12H: "12-hour"
+ STR_TIMEZONE: "Time Zone"
+-STR_CLOCK_IN_HEADER: "Show in Header"
++STR_CLOCK_IN_HEADER: "Show on Home"
+ STR_CLOCK_DST: "Daylight Saving"
+ STR_CLOCK_DST_AUTO: "Auto"
+ STR_CURRENT_TIME: "Current time:"
+@@ -438,6 +440,39 @@ STR_CLOCK_SYNC_FAIL: "Sync failed"
+ STR_CLOCK_SYNC_NO_WIFI: "Wi-Fi not connected"
+ STR_CLOCK_SYNC_NO_WIFI_HINT: "Connect to Wi-Fi first, then try again."
+ STR_CLOCK_SYNCED: "Clock Synced"
++STR_SNAKE_SCORE: "Score"
++STR_SNAKE_LEVEL: "Level"
++STR_SNAKE_START: "Start"
++STR_SNAKE_PAUSE: "Pause"
++STR_SNAKE_RESUME: "Resume"
++STR_SNAKE_RESTART: "Play again"
++STR_SNAKE_PAUSED: "Paused"
++STR_SNAKE_GAME_OVER: "Game over"
++STR_SNAKE_WON: "You completed all levels!"
++STR_SNAKE_CONTROLS: "Arrows: move   OK: pause   Back: exit"
++STR_SET_DATE_TIME: "Set Date & Time"
++STR_SAVE_DATE_TIME: "Save Date & Time"
++STR_CLOCK_SET_FAIL: "Could not set the clock"
++STR_YEAR: "Year"
++STR_MONTH: "Month"
++STR_DAY: "Day"
++STR_HOUR: "Hour"
++STR_MINUTE: "Minute"
++STR_WEEKDAY_SUN_SHORT: "Sun"
++STR_WEEKDAY_MON_SHORT: "Mon"
++STR_WEEKDAY_TUE_SHORT: "Tue"
++STR_WEEKDAY_WED_SHORT: "Wed"
++STR_WEEKDAY_THU_SHORT: "Thu"
++STR_WEEKDAY_FRI_SHORT: "Fri"
++STR_WEEKDAY_SAT_SHORT: "Sat"
++STR_HOME_THEME: "Home Theme"
++STR_HOME_THEME_DUNE: "Dune"
++STR_HOME_THEME_DOCTOR_WHO: "Doctor Who"
++STR_HOME_THEME_STAR_WARS: "Star Wars"
++STR_HOME_THEME_HARRY_POTTER: "Harry Potter"
++STR_HOME_THEME_PACMAN: "Pac-Man"
++STR_HOME_THEME_SONIC: "Sonic"
++STR_HOME_THEME_NASA: "NASA"
+ STR_UI_THEME: "UI Theme"
+ STR_THEME_CLASSIC: "Classic"
+ STR_THEME_LYRA: "Lyra"
+diff --git a/lib/I18n/translations/portuguese-BR.yaml b/lib/I18n/translations/portuguese-BR.yaml
+index 0c4bd98..e43b371 100644
+--- a/lib/I18n/translations/portuguese-BR.yaml
++++ b/lib/I18n/translations/portuguese-BR.yaml
+@@ -10,6 +10,9 @@ STR_ENTERING_SLEEP: "Entrando em repouso"
+ STR_BROWSE_FILES: "Arquivos"
+ STR_FILE_TRANSFER: "Transferência"
+ STR_SETTINGS_TITLE: "Configurações"
++STR_GAMES: "Jogos"
++STR_SNAKE: "Cobrinha"
++STR_SETTINGS_GENERAL: "Sistema"
+ STR_CONTINUE_READING: "Continuar lendo"
+ STR_RESUME: "Retomar"
+ STR_NO_OPEN_BOOK: "Nenhum livro aberto"
+@@ -339,7 +342,7 @@ STR_CLOCK_FORMAT: "Formato do Relógio"
+ STR_CLOCK_FORMAT_24H: "24 horas"
+ STR_CLOCK_FORMAT_12H: "12 horas"
+ STR_TIMEZONE: "Fuso horário"
+-STR_CLOCK_IN_HEADER: "Exibir no cabeçalho"
++STR_CLOCK_IN_HEADER: "Exibir na tela inicial"
+ STR_CLOCK_DST: "Horário de verão"
+ STR_CLOCK_DST_AUTO: "Automático"
+ STR_CURRENT_TIME: "Hora atual:"
+@@ -351,6 +354,39 @@ STR_CLOCK_SYNC_FAIL: "Falha na sincronização"
+ STR_CLOCK_SYNC_NO_WIFI: "Wi-Fi não conectado"
+ STR_CLOCK_SYNC_NO_WIFI_HINT: "Conecte ao Wi-Fi primeiro, depois tente novamente."
+ STR_CLOCK_SYNCED: "Relógio sincronizado"
++STR_SNAKE_SCORE: "Pontos"
++STR_SNAKE_LEVEL: "Fase"
++STR_SNAKE_START: "Iniciar"
++STR_SNAKE_PAUSE: "Pausar"
++STR_SNAKE_RESUME: "Continuar"
++STR_SNAKE_RESTART: "Jogar novamente"
++STR_SNAKE_PAUSED: "Pausado"
++STR_SNAKE_GAME_OVER: "Fim de jogo"
++STR_SNAKE_WON: "Você venceu todas as fases!"
++STR_SNAKE_CONTROLS: "Setas: mover   OK: pausar   Voltar: sair"
++STR_SET_DATE_TIME: "Ajustar data e hora"
++STR_SAVE_DATE_TIME: "Salvar data e hora"
++STR_CLOCK_SET_FAIL: "Não foi possível ajustar o relógio"
++STR_YEAR: "Ano"
++STR_MONTH: "Mês"
++STR_DAY: "Dia"
++STR_HOUR: "Hora"
++STR_MINUTE: "Minuto"
++STR_WEEKDAY_SUN_SHORT: "Dom"
++STR_WEEKDAY_MON_SHORT: "Seg"
++STR_WEEKDAY_TUE_SHORT: "Ter"
++STR_WEEKDAY_WED_SHORT: "Qua"
++STR_WEEKDAY_THU_SHORT: "Qui"
++STR_WEEKDAY_FRI_SHORT: "Sex"
++STR_WEEKDAY_SAT_SHORT: "Sáb"
++STR_HOME_THEME: "Tema da tela inicial"
++STR_HOME_THEME_DUNE: "Duna"
++STR_HOME_THEME_DOCTOR_WHO: "Doctor Who"
++STR_HOME_THEME_STAR_WARS: "Star Wars"
++STR_HOME_THEME_HARRY_POTTER: "Harry Potter"
++STR_HOME_THEME_PACMAN: "Pac-Man"
++STR_HOME_THEME_SONIC: "Sonic"
++STR_HOME_THEME_NASA: "NASA"
+ STR_UI_THEME: "Tema"
+ STR_THEME_CLASSIC: "Clássico"
+ STR_THEME_LYRA: "Lyra"
+diff --git a/lib/hal/HalClock.cpp b/lib/hal/HalClock.cpp
+index 1ebeedb..9464d55 100644
+--- a/lib/hal/HalClock.cpp
++++ b/lib/hal/HalClock.cpp
+@@ -4,6 +4,7 @@
+ #include <WiFi.h>
+ #include <esp_sntp.h>
+ #include <time.h>
++#include <sys/time.h>
+ 
+ HalClock halClock;  // Singleton instance
+ 
+@@ -52,6 +53,72 @@ bool HalClock::localTime(struct tm& out) const {
+   return true;
+ }
+ 
++bool HalClock::setLocalTime(const struct tm& local) {
++  if (!_available) return false;
++
++  const int requestedYear = local.tm_year + 1900;
++  const int requestedMonth = local.tm_mon;
++  const int requestedDay = local.tm_mday;
++  const int requestedHour = local.tm_hour;
++  const int requestedMinute = local.tm_min;
++  const int requestedSecond = local.tm_sec;
++  if (requestedYear < 2025 || requestedYear > 2099 || requestedMonth < 0 || requestedMonth > 11 ||
++      requestedDay < 1 || requestedDay > 31 || requestedHour < 0 || requestedHour > 23 || requestedMinute < 0 ||
++      requestedMinute > 59 || requestedSecond < 0 || requestedSecond > 59) {
++    LOG_ERR("CLK", "Rejected invalid manual local time");
++    return false;
++  }
++
++  struct tm normalized = local;
++  normalized.tm_isdst = -1;
++  const time_t utcEpoch = mktime(&normalized);
++  if (utcEpoch < 0) {
++    LOG_ERR("CLK", "Could not convert manual local time");
++    return false;
++  }
++
++  struct tm roundTrip;
++  if (!localtime_r(&utcEpoch, &roundTrip) || roundTrip.tm_year != local.tm_year ||
++      roundTrip.tm_mon != requestedMonth || roundTrip.tm_mday != requestedDay ||
++      roundTrip.tm_hour != requestedHour || roundTrip.tm_min != requestedMinute ||
++      roundTrip.tm_sec != requestedSecond) {
++    LOG_ERR("CLK", "Rejected nonexistent or invalid local calendar time");
++    return false;
++  }
++
++  struct tm utc;
++  if (!gmtime_r(&utcEpoch, &utc) || utc.tm_year < 125 || utc.tm_year > 199) {
++    LOG_ERR("CLK", "Manual time is outside the RTC's supported UTC range");
++    return false;
++  }
++
++  Rtc::DateTime dt;
++  dt.year = static_cast<uint16_t>(utc.tm_year + 1900);
++  dt.month = static_cast<uint8_t>(utc.tm_mon + 1);
++  dt.day = static_cast<uint8_t>(utc.tm_mday);
++  dt.hour = static_cast<uint8_t>(utc.tm_hour);
++  dt.minute = static_cast<uint8_t>(utc.tm_min);
++  dt.second = static_cast<uint8_t>(utc.tm_sec);
++  dt.weekday = static_cast<uint8_t>(utc.tm_wday);
++  if (!_sdkRtc.set(dt)) {
++    LOG_ERR("CLK", "Failed to write manual time to RTC");
++    return false;
++  }
++
++  _cachedUtc = utcEpoch;
++  _hasCachedTime = true;
++  _lastPollMs = 0;
++
++  timeval tv = {utcEpoch, 0};
++  if (settimeofday(&tv, nullptr) != 0) {
++    LOG_ERR("CLK", "RTC updated, but system clock update failed");
++    return false;
++  }
++  LOG_INF("CLK", "RTC manually set to %04d-%02d-%02d %02d:%02d:%02d local", requestedYear, requestedMonth + 1,
++          requestedDay, requestedHour, requestedMinute, requestedSecond);
++  return true;
++}
++
+ bool HalClock::getTime(uint8_t& hour, uint8_t& minute) const {
+   struct tm local;
+   if (!localTime(local)) return false;
+diff --git a/lib/hal/HalClock.h b/lib/hal/HalClock.h
+index 69bb22c..e210bec 100644
+--- a/lib/hal/HalClock.h
++++ b/lib/hal/HalClock.h
+@@ -34,6 +34,10 @@ class HalClock {
+   // Returns false if RTC is not available.
+   bool localTime(struct tm& out) const;
+ 
++  // Set the local calendar time, converting it to UTC for the RTC.
++  // Rejects invalid dates and local times skipped by a DST transition.
++  bool setLocalTime(const struct tm& local);
++
+   // Get current local hour (0-23) and minute (0-59).
+   // Returns false if RTC is not available.
+   bool getTime(uint8_t& hour, uint8_t& minute) const;
+diff --git a/src/CrossPointSettings.h b/src/CrossPointSettings.h
+index f7a9d49..ace9742 100644
+--- a/src/CrossPointSettings.h
++++ b/src/CrossPointSettings.h
+@@ -201,9 +201,24 @@ class CrossPointSettings : public PersistableStore<CrossPointSettings> {
+     LONG_PRESS_BUTTON_BEHAVIOR_COUNT
+   };
+ 
+-  // UI Theme
++  // UI Theme (the existing CrossPoint-wide theme selector; unchanged).
+   enum UI_THEME { CLASSIC = 0, LYRA = 1, LYRA_3_COVERS = 2, ROUNDEDRAFF = 3, COVER_GRID = 4 };
+ 
++  // Home-only fandom themes. These decorate the Home and Settings chrome;
++  // reader pages keep their existing rendering and typography. Values are
++  // persisted, so append new themes rather than reordering these IDs.
++  enum HOME_THEME {
++    HOME_THEME_CLASSIC = 0,
++    HOME_THEME_DUNE,
++    HOME_THEME_DOCTOR_WHO,
++    HOME_THEME_STAR_WARS,
++    HOME_THEME_HARRY_POTTER,
++    HOME_THEME_PACMAN,
++    HOME_THEME_SONIC,
++    HOME_THEME_NASA,
++    HOME_THEME_COUNT
++  };
++
+   // Image rendering in EPUB reader. IMAGES_DISPLAY_BW lays images out like
+   // IMAGES_DISPLAY but draws them as a B/W dither, so image pages skip the
+   // extra grayscale refresh.
+@@ -280,8 +295,8 @@ class CrossPointSettings : public PersistableStore<CrossPointSettings> {
+   uint8_t clockTimezone = 255;
+   // CLOCK_DST_MODE: follow the zone's DST rule, or force it on/off.
+   uint8_t clockDst = CLOCK_DST_AUTO;
+-  // Show the clock opposite the battery in every header band that draws one.
+-  uint8_t clockShowInHeader = 0;
++  // Show the date/time on the Home screen (not in shared reader headers).
++  uint8_t clockShowInHeader = 1;
+   // Set once an NTP sync succeeds. Used to skip re-syncing on every WiFi connect.
+   // Resetting to 0 (e.g. via the web UI) forces a re-sync on next WiFi connect.
+   uint8_t clockHasBeenSynced = 0;
+@@ -353,6 +368,7 @@ class CrossPointSettings : public PersistableStore<CrossPointSettings> {
+   uint8_t longPressMenuFunction = LP_MENU_DISABLED;
+   // UI Theme
+   uint8_t uiTheme = LYRA;
++  uint8_t homeTheme = HOME_THEME_CLASSIC;
+   // Sunlight fading compensation
+   uint8_t fadingFix = 0;
+   // Power button return from footnotes (1 = enabled, 0 = disabled)
+diff --git a/src/SettingsList.cpp b/src/SettingsList.cpp
+index e5dde55..bbe2020 100644
+--- a/src/SettingsList.cpp
++++ b/src/SettingsList.cpp
+@@ -51,6 +51,12 @@ void forEachBaseSetting(SettingVisitor visit, void* context) {
+                          "refreshFrequency", StrId::STR_CAT_DISPLAY));
+   emit(SettingInfo::Enum(StrId::STR_UI_THEME, &CrossPointSettings::uiTheme, homeThemeValues(), "uiTheme",
+                          StrId::STR_CAT_DISPLAY));
++  emit(SettingInfo::Enum(
++      StrId::STR_HOME_THEME, &CrossPointSettings::homeTheme,
++      {StrId::STR_THEME_CLASSIC, StrId::STR_HOME_THEME_DUNE, StrId::STR_HOME_THEME_DOCTOR_WHO,
++       StrId::STR_HOME_THEME_STAR_WARS, StrId::STR_HOME_THEME_HARRY_POTTER, StrId::STR_HOME_THEME_PACMAN,
++       StrId::STR_HOME_THEME_SONIC, StrId::STR_HOME_THEME_NASA},
++      "homeTheme", StrId::STR_CAT_DISPLAY));
+   if (!BoardConfig::hasTouch())
+     emit(SettingInfo::Toggle(StrId::STR_SUNLIGHT_FADING_FIX, &CrossPointSettings::fadingFix, "fadingFix",
+                              StrId::STR_CAT_DISPLAY));
+diff --git a/src/activities/ActivityManager.cpp b/src/activities/ActivityManager.cpp
+index 240f503..a6c6791 100644
+--- a/src/activities/ActivityManager.cpp
++++ b/src/activities/ActivityManager.cpp
+@@ -371,6 +371,8 @@ void ActivityManager::goHome(HomeMenuItem initialMenuItem, bool cleanInitialRefr
+       initialMenuItem = HomeMenuItem::FILE_TRANSFER;
+     } else if (activityName == "Settings" || activityName == "SettingsList") {
+       initialMenuItem = HomeMenuItem::SETTINGS_MENU;
++    } else if (activityName == "Games" || activityName == "Snake") {
++      initialMenuItem = HomeMenuItem::GAMES_MENU;
+     }
+   }
+   replaceActivity(std::make_unique<HomeActivity>(renderer, mappedInput, initialMenuItem, cleanInitialRefresh));
+diff --git a/src/activities/ActivityManager.h b/src/activities/ActivityManager.h
+index e91cf26..364411a 100644
+--- a/src/activities/ActivityManager.h
++++ b/src/activities/ActivityManager.h
+@@ -18,7 +18,7 @@
+ class Activity;    // forward declaration
+ class RenderLock;  // forward declaration
+ 
+-enum class HomeMenuItem { NONE, FILE_BROWSER, LIBRARY, OPDS_BROWSER, FILE_TRANSFER, SETTINGS_MENU };
++enum class HomeMenuItem { NONE, FILE_BROWSER, LIBRARY, OPDS_BROWSER, FILE_TRANSFER, SETTINGS_MENU, GAMES_MENU };
+ 
+ /**
+  * ActivityManager
+diff --git a/src/activities/games/GamesActivity.cpp b/src/activities/games/GamesActivity.cpp
+new file mode 100644
+index 0000000..a76cb02
+--- /dev/null
++++ b/src/activities/games/GamesActivity.cpp
+@@ -0,0 +1,53 @@
++#include "GamesActivity.h"
++
++#include <GfxRenderer.h>
++#include <I18n.h>
++#include <Logging.h>
++#include <Memory.h>
++
++#include "MappedInputManager.h"
++#include "SnakeActivity.h"
++#include "components/UITheme.h"
++
++namespace fui = freeink::ui;
++
++GamesActivity::GamesActivity(GfxRenderer& renderer, MappedInputManager& mappedInput)
++    : UiListActivity("Games", renderer, mappedInput) {}
++
++void GamesActivity::onEnter() {
++  rowItems_[0].label = tr(STR_SNAKE);
++  rowItems_[0].actionValue = 0;
++  UiListActivity::onEnter();
++}
++
++const char* GamesActivity::headerTitle() const { return tr(STR_GAMES); }
++
++void GamesActivity::activateIndex(const int index) {
++  if (index != 0) return;
++  app.clearTapFlash();
++
++  auto activity = makeUniqueNoThrow<SnakeActivity>(renderer, mappedInput);
++  if (!activity) {
++    LOG_ERR("GAMES", "OOM: SnakeActivity");
++    return;
++  }
++  startActivityForResult(std::move(activity), [this](const ActivityResult&) { requestUpdate(); });
++}
++
++void GamesActivity::buildScreen(UiScreen& screen) {
++  const auto& metrics = UITheme::getInstance().getMetrics();
++  screen.setContentMarginFromScreen(fui::Insets{static_cast<int16_t>(metrics.topPadding + metrics.headerHeight), 0,
++                                                static_cast<int16_t>(metrics.buttonHintsHeight), 0});
++  screen.spacer(static_cast<int16_t>(metrics.verticalSpacing));
++
++  fui::ListProps props;
++  props.items = rowItems_.data();
++  props.count = listCount();
++  props.action = ACTION_ROW;
++  props.inputMask = fui::InputTouch;
++  props.valueInset = 8;
++  props.labelText = screen.theme().smallText;
++  props.labelText.maxLines = 1;
++  syncListViewport(screen, props);
++  screen.list(props);
++}
+diff --git a/src/activities/games/GamesActivity.h b/src/activities/games/GamesActivity.h
+new file mode 100644
+index 0000000..63663be
+--- /dev/null
++++ b/src/activities/games/GamesActivity.h
+@@ -0,0 +1,20 @@
++#pragma once
++
++#include <array>
++
++#include "activities/UiListActivity.h"
++
++class GamesActivity final : public UiListActivity {
++ public:
++  explicit GamesActivity(GfxRenderer& renderer, MappedInputManager& mappedInput);
++
++  void onEnter() override;
++
++ private:
++  int listCount() const override { return 1; }
++  void buildScreen(UiScreen& screen) override;
++  void activateIndex(int index) override;
++  const char* headerTitle() const override;
++
++  std::array<freeink::ui::ListItem, 1> rowItems_{};
++};
+diff --git a/src/activities/games/SnakeActivity.cpp b/src/activities/games/SnakeActivity.cpp
+new file mode 100644
+index 0000000..2b035e0
+--- /dev/null
++++ b/src/activities/games/SnakeActivity.cpp
+@@ -0,0 +1,181 @@
++#include "SnakeActivity.h"
++
++#include <Arduino.h>
++#include <GfxRenderer.h>
++#include <HalDisplay.h>
++#include <I18n.h>
++
++#include <algorithm>
++#include <cstdio>
++
++#include "CrossPointSettings.h"
++#include "MappedInputManager.h"
++#include "components/UITheme.h"
++#include "fontIds.h"
++
++SnakeActivity::SnakeActivity(GfxRenderer& renderer, MappedInputManager& mappedInput)
++    : Activity("Snake", renderer, mappedInput) {}
++
++void SnakeActivity::onEnter() {
++  Activity::onEnter();
++  game_.reset(millis());
++  lastStepAt_ = millis();
++  lastInputAt_ = lastStepAt_;
++  fastMovesSinceClean_ = 0;
++  cleanRefreshPending_ = true;
++  gameRunning_.store(false);
++  requestUpdate();
++}
++
++void SnakeActivity::onExit() {
++  gameRunning_.store(false);
++  Activity::onExit();
++}
++
++void SnakeActivity::updateRunningState() { gameRunning_.store(game_.state() == SnakeGame::State::Running); }
++
++void SnakeActivity::loop() {
++  if (mappedInput.wasReleased(MappedInputManager::Button::Back)) {
++    finish();
++    return;
++  }
++
++  bool redraw = false;
++  {
++    RenderLock lock(*this);
++    const unsigned long now = millis();
++    bool hadInput = false;
++
++    if (mappedInput.wasPressed(MappedInputManager::Button::Up)) {
++      hadInput = game_.setDirection(SnakeGame::Direction::Up) || hadInput;
++    }
++    if (mappedInput.wasPressed(MappedInputManager::Button::Right)) {
++      hadInput = game_.setDirection(SnakeGame::Direction::Right) || hadInput;
++    }
++    if (mappedInput.wasPressed(MappedInputManager::Button::Down)) {
++      hadInput = game_.setDirection(SnakeGame::Direction::Down) || hadInput;
++    }
++    if (mappedInput.wasPressed(MappedInputManager::Button::Left)) {
++      hadInput = game_.setDirection(SnakeGame::Direction::Left) || hadInput;
++    }
++
++    if (mappedInput.wasReleased(MappedInputManager::Button::Confirm)) {
++      game_.toggleStartPause();
++      lastStepAt_ = now;
++      hadInput = true;
++      cleanRefreshPending_ = true;
++      fastMovesSinceClean_ = 0;
++      redraw = true;
++    }
++
++    if (hadInput) lastInputAt_ = now;
++
++    constexpr unsigned long AUTO_PAUSE_IDLE_MS = 45000;
++    if (game_.state() == SnakeGame::State::Running && now - lastInputAt_ >= AUTO_PAUSE_IDLE_MS) {
++      game_.toggleStartPause();
++      cleanRefreshPending_ = true;
++      fastMovesSinceClean_ = 0;
++      redraw = true;
++    } else if (game_.state() == SnakeGame::State::Running && now - lastStepAt_ >= game_.stepIntervalMs()) {
++      game_.step();
++      lastStepAt_ = now;
++      if (++fastMovesSinceClean_ >= 8) {
++        fastMovesSinceClean_ = 0;
++        cleanRefreshPending_ = true;
++      }
++      redraw = true;
++    }
++    updateRunningState();
++  }
++
++  if (redraw) requestUpdate();
++}
++
++void SnakeActivity::render(RenderLock&&) {
++  renderer.clearScreen();
++  const auto& metrics = UITheme::getInstance().getMetrics();
++  const int screenWidth = renderer.getScreenWidth();
++  const int screenHeight = renderer.getScreenHeight();
++  GUI.drawHeader(renderer, Rect{0, metrics.topPadding, screenWidth, metrics.headerHeight}, tr(STR_SNAKE));
++
++  const int margin = std::max(12, metrics.contentSidePadding);
++  const int lineHeight = renderer.getLineHeight(UI_10_FONT_ID);
++  const int infoY = metrics.topPadding + metrics.headerHeight + metrics.verticalSpacing;
++  char status[48];
++  snprintf(status, sizeof(status), "%s: %u   %s: %u", tr(STR_SNAKE_SCORE), static_cast<unsigned>(game_.score()),
++           tr(STR_SNAKE_LEVEL), static_cast<unsigned>(game_.level()));
++  renderer.drawText(UI_10_FONT_ID, margin, infoY, status);
++  renderer.drawText(UI_10_FONT_ID, margin, infoY + lineHeight, tr(STR_SNAKE_CONTROLS));
++
++  const int boardTop = infoY + 2 * lineHeight + metrics.verticalSpacing;
++  const int footerTop = screenHeight - metrics.buttonHintsHeight;
++  const int availableWidth = std::max(1, screenWidth - 2 * margin);
++  const int availableHeight = std::max(1, footerTop - boardTop - metrics.verticalSpacing);
++  const int cellSize = std::max(8, std::min(availableWidth / SnakeGame::WIDTH, availableHeight / SnakeGame::HEIGHT));
++  const int boardWidth = cellSize * SnakeGame::WIDTH;
++  const int boardHeight = cellSize * SnakeGame::HEIGHT;
++  const int boardX = (screenWidth - boardWidth) / 2;
++  const int boardY = boardTop + std::max(0, (availableHeight - boardHeight) / 2);
++
++  renderer.drawRect(boardX, boardY, boardWidth, boardHeight, true);
++  for (uint16_t cell = 0; cell < SnakeGame::CELL_COUNT; ++cell) {
++    const int x = boardX + (cell % SnakeGame::WIDTH) * cellSize + 1;
++    const int y = boardY + (cell / SnakeGame::WIDTH) * cellSize + 1;
++    const int inner = cellSize - 2;
++    if (game_.isObstacleCell(cell)) {
++      renderer.fillRect(x + 2, y + 2, inner - 4, inner - 4, true);
++    } else if (game_.isSnakeCell(cell)) {
++      const int inset = cell == game_.headCell() ? 1 : 3;
++      renderer.fillRect(x + inset, y + inset, inner - inset * 2, inner - inset * 2, true);
++    }
++  }
++
++  const int foodX = boardX + (game_.foodCell() % SnakeGame::WIDTH) * cellSize;
++  const int foodY = boardY + (game_.foodCell() / SnakeGame::WIDTH) * cellSize;
++  const int foodSize = std::max(4, cellSize / 2);
++  renderer.fillRect(foodX + (cellSize - foodSize) / 2, foodY + (cellSize - foodSize) / 2, foodSize, foodSize, true);
++
++  if (game_.state() != SnakeGame::State::Running) {
++    const char* message = tr(STR_SNAKE_START);
++    switch (game_.state()) {
++      case SnakeGame::State::Ready:
++        message = tr(STR_SNAKE_START);
++        break;
++      case SnakeGame::State::Paused:
++        message = tr(STR_SNAKE_PAUSED);
++        break;
++      case SnakeGame::State::GameOver:
++        message = tr(STR_SNAKE_GAME_OVER);
++        break;
++      case SnakeGame::State::Won:
++        message = tr(STR_SNAKE_WON);
++        break;
++      case SnakeGame::State::Running:
++        break;
++    }
++    const int messageWidth = std::min(screenWidth - 2 * margin,
++                                      renderer.getTextWidth(UI_12_FONT_ID, message, EpdFontFamily::BOLD) + 20);
++    const int messageHeight = renderer.getLineHeight(UI_12_FONT_ID) + 12;
++    const int messageX = (screenWidth - messageWidth) / 2;
++    const int messageY = boardY + boardHeight / 2 - messageHeight / 2;
++    renderer.fillRect(messageX, messageY, messageWidth, messageHeight, false);
++    renderer.drawRect(messageX, messageY, messageWidth, messageHeight, true);
++    const int textWidth = renderer.getTextWidth(UI_12_FONT_ID, message, EpdFontFamily::BOLD);
++    renderer.drawText(UI_12_FONT_ID, (screenWidth - textWidth) / 2, messageY + 6, message, true,
++                      EpdFontFamily::BOLD);
++  }
++
++  const char* confirmLabel = tr(STR_SNAKE_START);
++  if (game_.state() == SnakeGame::State::Running) {
++    confirmLabel = tr(STR_SNAKE_PAUSE);
++  } else if (game_.state() == SnakeGame::State::Paused) {
++    confirmLabel = tr(STR_SNAKE_RESUME);
++  } else if (game_.state() == SnakeGame::State::GameOver || game_.state() == SnakeGame::State::Won) {
++    confirmLabel = tr(STR_SNAKE_RESTART);
++  }
++  const auto labels = mappedInput.mapLabels(tr(STR_BACK), confirmLabel, tr(STR_DIR_LEFT), tr(STR_DIR_RIGHT));
++  GUI.drawButtonHints(renderer, labels.btn1, labels.btn2, labels.btn3, labels.btn4);
++
++  renderer.displayBuffer(cleanRefreshPending_ ? HalDisplay::HALF_REFRESH : HalDisplay::FAST_REFRESH);
++  cleanRefreshPending_ = false;
++}
+diff --git a/src/activities/games/SnakeActivity.h b/src/activities/games/SnakeActivity.h
+new file mode 100644
+index 0000000..b8cda6c
+--- /dev/null
++++ b/src/activities/games/SnakeActivity.h
+@@ -0,0 +1,28 @@
++#pragma once
++
++#include <atomic>
++#include <cstdint>
++
++#include "SnakeGame.h"
++#include "activities/Activity.h"
++
++class SnakeActivity final : public Activity {
++ public:
++  explicit SnakeActivity(GfxRenderer& renderer, MappedInputManager& mappedInput);
++
++  void onEnter() override;
++  void onExit() override;
++  void loop() override;
++  void render(RenderLock&&) override;
++  bool preventAutoSleep() override { return gameRunning_.load(); }
++
++ private:
++  SnakeGame game_;
++  unsigned long lastStepAt_ = 0;
++  unsigned long lastInputAt_ = 0;
++  uint8_t fastMovesSinceClean_ = 0;
++  bool cleanRefreshPending_ = true;
++  std::atomic<bool> gameRunning_{false};
++
++  void updateRunningState();
++};
+diff --git a/src/activities/games/SnakeGame.h b/src/activities/games/SnakeGame.h
+new file mode 100644
+index 0000000..0952b84
+--- /dev/null
++++ b/src/activities/games/SnakeGame.h
+@@ -0,0 +1,262 @@
++#pragma once
++
++#include <array>
++#include <cstdint>
++
++class SnakeGame {
++ public:
++  static constexpr uint8_t WIDTH = 20;
++  static constexpr uint8_t HEIGHT = 12;
++  static constexpr uint16_t CELL_COUNT = WIDTH * HEIGHT;
++  static constexpr uint8_t LEVEL_COUNT = 10;
++  static constexpr uint8_t FOODS_PER_LEVEL = 5;
++
++  enum class Direction : uint8_t { Up, Right, Down, Left };
++  enum class State : uint8_t { Ready, Running, Paused, GameOver, Won };
++
++  void reset(uint32_t seed) {
++    score_ = 0;
++    level_ = 1;
++    foodsInLevel_ = 0;
++    randomState_ = seed != 0 ? seed : 0x6D2B79F5u;
++    state_ = State::Ready;
++    buildObstacles();
++    resetSnake();
++    placeFood();
++  }
++
++  void toggleStartPause() {
++    switch (state_) {
++      case State::Ready:
++      case State::Paused:
++        state_ = State::Running;
++        break;
++      case State::Running:
++        state_ = State::Paused;
++        break;
++      case State::GameOver:
++      case State::Won: {
++        const uint32_t nextSeed = randomState_ ^ (static_cast<uint32_t>(score_) << 16) ^ 0x9E3779B9u;
++        reset(nextSeed);
++        state_ = State::Running;
++        break;
++      }
++    }
++  }
++
++  bool setDirection(Direction candidate) {
++    if (state_ != State::Running || pendingDirection_ != direction_ || isOpposite(candidate, direction_)) return false;
++    pendingDirection_ = candidate;
++    return true;
++  }
++
++  bool step() {
++    if (state_ != State::Running) return false;
++
++    direction_ = pendingDirection_;
++    const uint16_t head = body_[headIndex_];
++    int nextX = head % WIDTH;
++    int nextY = head / WIDTH;
++    switch (direction_) {
++      case Direction::Up:
++        --nextY;
++        break;
++      case Direction::Right:
++        ++nextX;
++        break;
++      case Direction::Down:
++        ++nextY;
++        break;
++      case Direction::Left:
++        --nextX;
++        break;
++    }
++
++    if (nextX < 0 || nextX >= WIDTH || nextY < 0 || nextY >= HEIGHT) {
++      state_ = State::GameOver;
++      return true;
++    }
++
++    const uint16_t nextCell = static_cast<uint16_t>(nextY * WIDTH + nextX);
++    const bool eating = nextCell == foodCell_;
++    const uint16_t tailCell = body_[tailIndex_];
++    if (obstacles_[nextCell] || (occupied_[nextCell] && (eating || nextCell != tailCell))) {
++      state_ = State::GameOver;
++      return true;
++    }
++
++    if (!eating) {
++      occupied_[tailCell] = 0;
++      tailIndex_ = static_cast<uint16_t>((tailIndex_ + 1) % CELL_COUNT);
++      --length_;
++    }
++
++    headIndex_ = static_cast<uint16_t>((headIndex_ + 1) % CELL_COUNT);
++    body_[headIndex_] = nextCell;
++    occupied_[nextCell] = 1;
++    ++length_;
++
++    if (eating) {
++      ++score_;
++      ++foodsInLevel_;
++      if (foodsInLevel_ >= FOODS_PER_LEVEL) {
++        if (level_ >= LEVEL_COUNT) {
++          state_ = State::Won;
++          return true;
++        }
++        ++level_;
++        foodsInLevel_ = 0;
++        buildObstacles();
++        resetSnake();
++      }
++      placeFood();
++    }
++
++    return true;
++  }
++
++  State state() const { return state_; }
++  Direction direction() const { return direction_; }
++  uint16_t score() const { return score_; }
++  uint8_t level() const { return level_; }
++  uint8_t length() const { return length_; }
++  uint16_t headCell() const { return body_[headIndex_]; }
++  uint16_t foodCell() const { return foodCell_; }
++  uint16_t stepIntervalMs() const {
++    const int interval = 900 - (static_cast<int>(level_) - 1) * 40;
++    return static_cast<uint16_t>(interval < 500 ? 500 : interval);
++  }
++
++  bool isSnakeCell(const uint16_t cell) const { return cell < CELL_COUNT && occupied_[cell] != 0; }
++  bool isObstacleCell(const uint16_t cell) const { return cell < CELL_COUNT && obstacles_[cell] != 0; }
++
++ private:
++  std::array<uint16_t, CELL_COUNT> body_{};
++  std::array<uint8_t, CELL_COUNT> occupied_{};
++  std::array<uint8_t, CELL_COUNT> obstacles_{};
++  uint16_t headIndex_ = 0;
++  uint16_t tailIndex_ = 0;
++  uint16_t length_ = 0;
++  uint16_t foodCell_ = 0;
++  uint16_t score_ = 0;
++  uint8_t level_ = 1;
++  uint8_t foodsInLevel_ = 0;
++  uint32_t randomState_ = 1;
++  Direction direction_ = Direction::Right;
++  Direction pendingDirection_ = Direction::Right;
++  State state_ = State::Ready;
++
++  static bool isOpposite(const Direction a, const Direction b) {
++    return (a == Direction::Up && b == Direction::Down) || (a == Direction::Down && b == Direction::Up) ||
++           (a == Direction::Left && b == Direction::Right) || (a == Direction::Right && b == Direction::Left);
++  }
++
++  uint32_t nextRandom() {
++    randomState_ = randomState_ * 1664525u + 1013904223u;
++    return randomState_;
++  }
++
++  void addHorizontal(const int y, const int firstX, const int lastX, const int gapFirst, const int gapLast) {
++    for (int x = firstX; x <= lastX; ++x) {
++      if (x >= gapFirst && x <= gapLast) continue;
++      obstacles_[y * WIDTH + x] = 1;
++    }
++  }
++
++  void addVertical(const int x, const int firstY, const int lastY, const int gapFirst, const int gapLast) {
++    for (int y = firstY; y <= lastY; ++y) {
++      if (y >= gapFirst && y <= gapLast) continue;
++      obstacles_[y * WIDTH + x] = 1;
++    }
++  }
++
++  void buildObstacles() {
++    obstacles_.fill(0);
++    switch (level_) {
++      case 1:
++        break;
++      case 2:
++        addHorizontal(2, 3, 16, 9, 10);
++        addHorizontal(9, 3, 16, 9, 10);
++        break;
++      case 3:
++        addVertical(4, 2, 9, 5, 6);
++        addVertical(15, 2, 9, 5, 6);
++        break;
++      case 4:
++        addHorizontal(3, 2, 17, 9, 10);
++        addHorizontal(8, 2, 17, 9, 10);
++        break;
++      case 5:
++        for (int y = 2; y <= 4; ++y) {
++          for (int x = 3; x <= 6; ++x) obstacles_[y * WIDTH + x] = 1;
++          for (int x = 13; x <= 16; ++x) obstacles_[y * WIDTH + x] = 1;
++        }
++        for (int y = 7; y <= 9; ++y) {
++          for (int x = 3; x <= 6; ++x) obstacles_[y * WIDTH + x] = 1;
++          for (int x = 13; x <= 16; ++x) obstacles_[y * WIDTH + x] = 1;
++        }
++        break;
++      case 6:
++        addHorizontal(2, 2, 17, 9, 10);
++        addHorizontal(9, 2, 17, 9, 10);
++        addVertical(5, 3, 8, 5, 6);
++        addVertical(14, 3, 8, 5, 6);
++        break;
++      case 7:
++        addVertical(3, 2, 9, 5, 6);
++        addVertical(8, 2, 9, 5, 6);
++        addVertical(13, 2, 9, 5, 6);
++        addVertical(18, 2, 9, 5, 6);
++        break;
++      case 8:
++        addHorizontal(4, 2, 17, 9, 10);
++        addHorizontal(7, 2, 17, 9, 10);
++        addVertical(4, 2, 9, 5, 6);
++        addVertical(15, 2, 9, 5, 6);
++        break;
++      case 9:
++        addHorizontal(3, 4, 15, 9, 10);
++        addHorizontal(8, 4, 15, 9, 10);
++        addVertical(4, 3, 8, 5, 6);
++        addVertical(15, 3, 8, 5, 6);
++        break;
++      case 10:
++        addHorizontal(2, 2, 17, 9, 10);
++        addHorizontal(9, 2, 17, 9, 10);
++        addVertical(5, 3, 8, 5, 6);
++        addVertical(14, 3, 8, 5, 6);
++        addVertical(7, 4, 7, 5, 6);
++        addVertical(12, 4, 7, 5, 6);
++        break;
++    }
++  }
++
++  void resetSnake() {
++    occupied_.fill(0);
++    tailIndex_ = 0;
++    headIndex_ = 2;
++    length_ = 3;
++    const uint16_t center = static_cast<uint16_t>((HEIGHT / 2) * WIDTH + WIDTH / 2);
++    body_[0] = static_cast<uint16_t>(center - 2);
++    body_[1] = static_cast<uint16_t>(center - 1);
++    body_[2] = center;
++    occupied_[body_[0]] = 1;
++    occupied_[body_[1]] = 1;
++    occupied_[body_[2]] = 1;
++    direction_ = Direction::Right;
++    pendingDirection_ = Direction::Right;
++  }
++
++  void placeFood() {
++    const uint16_t first = static_cast<uint16_t>(nextRandom() % CELL_COUNT);
++    for (uint16_t offset = 0; offset < CELL_COUNT; ++offset) {
++      const uint16_t candidate = static_cast<uint16_t>((first + offset) % CELL_COUNT);
++      if (!occupied_[candidate] && !obstacles_[candidate]) {
++        foodCell_ = candidate;
++        return;
++      }
++    }
++    state_ = State::Won;
++  }
++};
+diff --git a/src/activities/home/HomeActivity.cpp b/src/activities/home/HomeActivity.cpp
+index dd2386c..c439d63 100644
+--- a/src/activities/home/HomeActivity.cpp
++++ b/src/activities/home/HomeActivity.cpp
+@@ -17,6 +17,7 @@
+ #include <cstring>
+ #include <vector>
+ 
++#include "activities/games/GamesActivity.h"
+ #include "CrossPointSettings.h"
+ #include "CrossPointState.h"
+ #include "HapticFeedback.h"
+@@ -24,10 +25,12 @@
+ #include "OpdsServerStore.h"
+ #include "RecentBooksStore.h"
+ #include "components/UITheme.h"
++#include "components/HomeThemeArt.h"
+ #include "fontIds.h"
++#include "util/HomeDateTime.h"
+ 
+ int HomeActivity::getMenuItemCount() const {
+-  int count = 4;  // File Browser, Library, File transfer, Settings
++  int count = 5;  // File Browser, Library, File transfer, Settings, Games
+   if (!recentBooks.empty()) {
+     count += recentBooks.size();
+   }
+@@ -299,6 +302,7 @@ void HomeActivity::freeCoverBuffer() {
+   }
+   coverBufferSize = 0;
+   coverBufferStored = false;
++  coverRendered = false;
+ }
+ 
+ void HomeActivity::loop() {
+@@ -327,6 +331,9 @@ void HomeActivity::loop() {
+       case HomeMenuItem::SETTINGS_MENU:
+         onSettingsOpen();
+         break;
++      case HomeMenuItem::GAMES_MENU:
++        onGamesOpen();
++        break;
+       default:
+         break;
+     }
+@@ -507,9 +514,13 @@ void HomeActivity::render(RenderLock&&) {
+   // homeTopPadding, so the height must shrink by topPadding or the band (and a
+   // centered title, e.g. RoundedRaff's book title) sinks into the tile.
+   // Home is the stack root: no back button in its header.
++  char homeDateTime[40];
++  const char* homeDateTimeText =
++      formatHomeDateTime(homeDateTime, sizeof(homeDateTime)) ? homeDateTime : nullptr;
+   GUI.drawHeader(renderer, Rect{0, metrics.topPadding, pageWidth, metrics.homeTopPadding - metrics.topPadding},
+                  metrics.homeContinueReadingInMenu && !recentBooks.empty() ? recentBooks[0].title.c_str() : nullptr,
+-                 nullptr, false);
++                 homeDateTimeText, false);
++  drawHomeThemeAccent(renderer, metrics.homeTopPadding - 10);
+ 
+   // Record the tile rect so storeCoverBuffer (called from the theme) knows
+   // which sub-region of the framebuffer to snapshot. ~16 KB in Portrait
+@@ -525,8 +536,8 @@ void HomeActivity::render(RenderLock&&) {
+ 
+   // Build menu items dynamically
+   std::vector<const char*> menuItems = {tr(STR_BROWSE_FILES), tr(STR_LIBRARY), tr(STR_FILE_TRANSFER),
+-                                        tr(STR_SETTINGS_TITLE)};
+-  std::vector<UIIcon> menuIcons = {Folder, Library, Transfer, Settings};
++                                        tr(STR_SETTINGS_TITLE), tr(STR_GAMES)};
++  std::vector<UIIcon> menuIcons = {Folder, Library, Transfer, Settings, Gamepad};
+ 
+   if (hasLibrarySlot()) {
+     menuItems.insert(menuItems.begin() + 2, hasPlugins ? tr(STR_PLUGINS) : tr(STR_OPDS_BROWSER));
+@@ -573,6 +584,16 @@ void HomeActivity::onLibraryOpen() { activityManager.goToLibrary(); }
+ 
+ void HomeActivity::onSettingsOpen() { activityManager.goToSettings(); }
+ 
++void HomeActivity::onGamesOpen() {
++  auto activity = makeUniqueNoThrow<GamesActivity>(renderer, mappedInput);
++  if (!activity) {
++    LOG_ERR("HOME", "OOM: games activity");
++    return;
++  }
++  freeCoverBuffer();
++  startActivityForResult(std::move(activity), [this](const ActivityResult&) { requestUpdate(); });
++}
++
+ void HomeActivity::onFileTransferOpen() { activityManager.goToFileTransfer(); }
+ 
+ void HomeActivity::onOpdsBrowserOpen() { activityManager.goToBrowser(); }
+diff --git a/src/activities/home/HomeActivity.h b/src/activities/home/HomeActivity.h
+index 181c829..d09ac59 100644
+--- a/src/activities/home/HomeActivity.h
++++ b/src/activities/home/HomeActivity.h
+@@ -50,6 +50,8 @@ class HomeActivity final : public Activity {
+     if (item == HomeMenuItem::FILE_TRANSFER) return i;
+     ++i;
+     if (item == HomeMenuItem::SETTINGS_MENU) return i;
++    ++i;
++    if (item == HomeMenuItem::GAMES_MENU) return i;
+     return 0;
+   }
+ 
+@@ -60,13 +62,15 @@ class HomeActivity final : public Activity {
+     if (idx == i++) return HomeMenuItem::LIBRARY;
+     if (hasOpdsUrl && idx == i++) return HomeMenuItem::OPDS_BROWSER;
+     if (idx == i++) return HomeMenuItem::FILE_TRANSFER;
+-    if (idx == i) return HomeMenuItem::SETTINGS_MENU;
++    if (idx == i++) return HomeMenuItem::SETTINGS_MENU;
++    if (idx == i) return HomeMenuItem::GAMES_MENU;
+     return HomeMenuItem::NONE;
+   }
+   void onRecentBookSelected(const std::string& path);
+   void onFileBrowserOpen();
+   void onLibraryOpen();
+   void onSettingsOpen();
++  void onGamesOpen();
+   void onFileTransferOpen();
+   void onOpdsBrowserOpen();
+   void onPluginsOpen();
+diff --git a/src/activities/settings/ClockManualSetActivity.cpp b/src/activities/settings/ClockManualSetActivity.cpp
+new file mode 100644
+index 0000000..b8683b6
+--- /dev/null
++++ b/src/activities/settings/ClockManualSetActivity.cpp
+@@ -0,0 +1,198 @@
++#include "ClockManualSetActivity.h"
++
++#include <GfxRenderer.h>
++#include <HalClock.h>
++#include <I18n.h>
++#include <Logging.h>
++#include <Memory.h>
++
++#include <algorithm>
++#include <cstdio>
++#include <time.h>
++
++#include "CrossPointSettings.h"
++#include "MappedInputManager.h"
++#include "TrustedTime.h"
++#include "activities/util/IntervalSelectionActivity.h"
++#include "components/UITheme.h"
++
++namespace fui = freeink::ui;
++
++namespace {
++constexpr StrId FIELD_LABELS[5] = {StrId::STR_YEAR, StrId::STR_MONTH, StrId::STR_DAY, StrId::STR_HOUR,
++                                   StrId::STR_MINUTE};
++
++int daysInMonth(const int year, const int month) {
++  static constexpr int DAYS[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
++  if (month < 1 || month > 12) return 31;
++  if (month != 2) return DAYS[month - 1];
++  const bool leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
++  return leap ? 29 : 28;
++}
++
++bool isPlausibleTime(const time_t value) { return value >= 1735689600LL && value < 4102444800LL; }
++}  // namespace
++
++ClockManualSetActivity::ClockManualSetActivity(GfxRenderer& renderer, MappedInputManager& mappedInput)
++    : UiListActivity("ClockManualSet", renderer, mappedInput) {}
++
++void ClockManualSetActivity::onEnter() {
++  if (!halClock.localTime(localTime_) || localTime_.tm_year < 125 || localTime_.tm_year > 199) {
++    const time_t now = time(nullptr);
++    if (!isPlausibleTime(now) || !localtime_r(&now, &localTime_)) {
++      localTime_ = {};
++      localTime_.tm_year = 126;  // 2026, editable fallback when neither RTC nor system time is set
++      localTime_.tm_mon = 0;
++      localTime_.tm_mday = 1;
++      localTime_.tm_hour = 12;
++    }
++  }
++  localTime_.tm_sec = 0;
++  localTime_.tm_isdst = -1;
++  localTime_.tm_mon = std::clamp(localTime_.tm_mon, 0, 11);
++  localTime_.tm_mday = std::clamp(localTime_.tm_mday, 1, daysInMonth(localTime_.tm_year + 1900, localTime_.tm_mon + 1));
++  localTime_.tm_hour = std::clamp(localTime_.tm_hour, 0, 23);
++  localTime_.tm_min = std::clamp(localTime_.tm_min, 0, 59);
++
++  for (int i = 0; i < 5; ++i) rowItems_[i].label = I18N.get(FIELD_LABELS[i]);
++  rowItems_[ITEM_SAVE].label = tr(STR_SAVE_DATE_TIME);
++  refreshValues();
++  UiListActivity::onEnter();
++}
++
++const char* ClockManualSetActivity::headerTitle() const { return tr(STR_SET_DATE_TIME); }
++
++void ClockManualSetActivity::clampDay() {
++  const int year = localTime_.tm_year + 1900;
++  const int month = localTime_.tm_mon + 1;
++  localTime_.tm_mday = std::min(localTime_.tm_mday, daysInMonth(year, month));
++}
++
++void ClockManualSetActivity::refreshValues() {
++  snprintf(valueBuffers_[ITEM_YEAR].data(), valueBuffers_[ITEM_YEAR].size(), "%04d", localTime_.tm_year + 1900);
++  snprintf(valueBuffers_[ITEM_MONTH].data(), valueBuffers_[ITEM_MONTH].size(), "%02d", localTime_.tm_mon + 1);
++  snprintf(valueBuffers_[ITEM_DAY].data(), valueBuffers_[ITEM_DAY].size(), "%02d", localTime_.tm_mday);
++  snprintf(valueBuffers_[ITEM_HOUR].data(), valueBuffers_[ITEM_HOUR].size(), "%02d", localTime_.tm_hour);
++  snprintf(valueBuffers_[ITEM_MINUTE].data(), valueBuffers_[ITEM_MINUTE].size(), "%02d", localTime_.tm_min);
++  for (int i = 0; i < 5; ++i) rowItems_[i].value = valueBuffers_[i].data();
++  rowItems_[ITEM_SAVE].value = saveFailed_ ? tr(STR_CLOCK_SET_FAIL) : nullptr;
++  for (int i = 0; i < ITEM_COUNT; ++i) rowItems_[i].actionValue = static_cast<int16_t>(i);
++}
++
++void ClockManualSetActivity::activateIndex(const int index) {
++  app.clearTapFlash();
++  if (index == ITEM_SAVE) {
++    app.clearTapFlash();
++    localTime_.tm_sec = 0;
++    localTime_.tm_isdst = -1;
++    if (!halClock.setLocalTime(localTime_)) {
++      saveFailed_ = true;
++      LOG_ERR("CLKSET", "Manual date/time could not be saved");
++      refreshValues();
++      requestUpdate();
++      return;
++    }
++
++    SETTINGS.clockHasBeenSynced = 1;
++    SETTINGS.saveToFile();
++    trustedtime::note();
++    finish();
++    return;
++  }
++
++  if (index < ITEM_YEAR || index > ITEM_MINUTE) return;
++
++  int current = 0;
++  int minimum = 0;
++  int maximum = 0;
++  int largeStep = 1;
++  switch (index) {
++    case ITEM_YEAR:
++      current = localTime_.tm_year + 1900;
++      minimum = 2025;
++      maximum = 2099;
++      largeStep = 5;
++      break;
++    case ITEM_MONTH:
++      current = localTime_.tm_mon + 1;
++      minimum = 1;
++      maximum = 12;
++      break;
++    case ITEM_DAY:
++      current = localTime_.tm_mday;
++      minimum = 1;
++      maximum = daysInMonth(localTime_.tm_year + 1900, localTime_.tm_mon + 1);
++      largeStep = 5;
++      break;
++    case ITEM_HOUR:
++      current = localTime_.tm_hour;
++      minimum = 0;
++      maximum = 23;
++      break;
++    case ITEM_MINUTE:
++      current = localTime_.tm_min;
++      minimum = 0;
++      maximum = 59;
++      largeStep = 5;
++      break;
++    default:
++      return;
++  }
++
++  auto picker = makeUniqueNoThrow<IntervalSelectionActivity>(renderer, mappedInput, "ClockDateField",
++                                                              FIELD_LABELS[index], current, minimum, maximum, 1,
++                                                              largeStep);
++  if (!picker) {
++    LOG_ERR("CLKSET", "OOM: date/time field picker");
++    return;
++  }
++
++  startActivityForResult(std::move(picker), [this, index](const ActivityResult& result) {
++    if (result.isCancelled) return;
++    const auto* selected = std::get_if<IntervalResult>(&result.data);
++    if (!selected) return;
++
++    switch (index) {
++      case ITEM_YEAR:
++        localTime_.tm_year = static_cast<int>(selected->value) - 1900;
++        break;
++      case ITEM_MONTH:
++        localTime_.tm_mon = static_cast<int>(selected->value) - 1;
++        break;
++      case ITEM_DAY:
++        localTime_.tm_mday = static_cast<int>(selected->value);
++        break;
++      case ITEM_HOUR:
++        localTime_.tm_hour = static_cast<int>(selected->value);
++        break;
++      case ITEM_MINUTE:
++        localTime_.tm_min = static_cast<int>(selected->value);
++        break;
++      default:
++        return;
++    }
++    clampDay();
++    saveFailed_ = false;
++    refreshValues();
++    requestUpdate();
++  });
++}
++
++void ClockManualSetActivity::buildScreen(UiScreen& screen) {
++  const auto& metrics = UITheme::getInstance().getMetrics();
++  screen.setContentMarginFromScreen(fui::Insets{static_cast<int16_t>(metrics.topPadding + metrics.headerHeight), 0,
++                                                static_cast<int16_t>(metrics.buttonHintsHeight), 0});
++  screen.spacer(static_cast<int16_t>(metrics.verticalSpacing));
++
++  refreshValues();
++  fui::ListProps props;
++  props.items = rowItems_.data();
++  props.count = ITEM_COUNT;
++  props.action = ACTION_ROW;
++  props.inputMask = fui::InputTouch;
++  props.valueInset = 8;
++  props.labelText = screen.theme().smallText;
++  props.labelText.maxLines = 1;
++  syncListViewport(screen, props);
++  screen.list(props);
++}
+diff --git a/src/activities/settings/ClockManualSetActivity.h b/src/activities/settings/ClockManualSetActivity.h
+new file mode 100644
+index 0000000..8ec9645
+--- /dev/null
++++ b/src/activities/settings/ClockManualSetActivity.h
+@@ -0,0 +1,29 @@
++#pragma once
++
++#include <array>
++#include <ctime>
++
++#include "activities/UiListActivity.h"
++
++class ClockManualSetActivity final : public UiListActivity {
++ public:
++  explicit ClockManualSetActivity(GfxRenderer& renderer, MappedInputManager& mappedInput);
++
++  void onEnter() override;
++
++ private:
++  enum Item : int { ITEM_YEAR, ITEM_MONTH, ITEM_DAY, ITEM_HOUR, ITEM_MINUTE, ITEM_SAVE, ITEM_COUNT };
++
++  int listCount() const override { return ITEM_COUNT; }
++  void buildScreen(UiScreen& screen) override;
++  void activateIndex(int index) override;
++  const char* headerTitle() const override;
++
++  void refreshValues();
++  void clampDay();
++
++  struct tm localTime_{};
++  bool saveFailed_ = false;
++  std::array<freeink::ui::ListItem, ITEM_COUNT> rowItems_{};
++  std::array<std::array<char, 8>, 5> valueBuffers_{};
++};
+diff --git a/src/activities/settings/ClockSettingsActivity.cpp b/src/activities/settings/ClockSettingsActivity.cpp
+index 150b2d3..05c698b 100644
+--- a/src/activities/settings/ClockSettingsActivity.cpp
++++ b/src/activities/settings/ClockSettingsActivity.cpp
+@@ -8,6 +8,7 @@
+ 
+ #include <memory>
+ 
++#include "ClockManualSetActivity.h"
+ #include "ClockSyncActivity.h"
+ #include "CrossPointSettings.h"
+ #include "MappedInputManager.h"
+@@ -23,12 +24,13 @@ enum MenuItem {
+   ITEM_DST,
+   ITEM_FORMAT,
+   ITEM_SHOW_ON_HOME,
++  ITEM_MANUAL_SET,
+   ITEM_SYNC,
+ };
+ 
+ const StrId menuNames[ClockSettingsActivity::ITEM_COUNT] = {
+     StrId::STR_TIMEZONE,        StrId::STR_CLOCK_DST,      StrId::STR_CLOCK_FORMAT,
+-    StrId::STR_CLOCK_IN_HEADER, StrId::STR_CLOCK_SYNC_NOW,
++    StrId::STR_CLOCK_IN_HEADER, StrId::STR_SET_DATE_TIME,  StrId::STR_CLOCK_SYNC_NOW,
+ };
+ 
+ const StrId dstNames[CrossPointSettings::CLOCK_DST_MODE_COUNT] = {StrId::STR_CLOCK_DST_AUTO, StrId::STR_STATE_ON,
+@@ -69,9 +71,16 @@ void ClockSettingsActivity::activateIndex(const int index) {
+     case ITEM_SHOW_ON_HOME:
+       SETTINGS.clockShowInHeader = (SETTINGS.clockShowInHeader + 1) % 2;
+       break;
++    case ITEM_MANUAL_SET:
++      if (auto activity = makeUniqueNoThrow<ClockManualSetActivity>(renderer, mappedInput)) {
++        startActivityForResult(std::move(activity), [this](const ActivityResult&) { requestUpdate(); });
++      } else {
++        LOG_ERR("CLKSET", "OOM: ClockManualSetActivity");
++      }
++      return;
+     case ITEM_SYNC:
+       if (auto activity = makeUniqueNoThrow<ClockSyncActivity>(renderer, mappedInput)) {
+-        startActivityForResult(std::move(activity), nullptr);
++        startActivityForResult(std::move(activity), [this](const ActivityResult&) { requestUpdate(); });
+       } else {
+         LOG_ERR("CLKSET", "OOM: ClockSyncActivity");
+       }
+diff --git a/src/activities/settings/ClockSettingsActivity.h b/src/activities/settings/ClockSettingsActivity.h
+index 3cb3f3c..1fca1c1 100644
+--- a/src/activities/settings/ClockSettingsActivity.h
++++ b/src/activities/settings/ClockSettingsActivity.h
+@@ -8,7 +8,7 @@ class ClockSettingsActivity final : public UiListActivity {
+  public:
+   explicit ClockSettingsActivity(GfxRenderer& renderer, MappedInputManager& mappedInput);
+ 
+-  static constexpr int ITEM_COUNT = 5;
++  static constexpr int ITEM_COUNT = 6;
+ 
+   void onEnter() override;
+ 
+diff --git a/src/activities/settings/SettingsActivity.cpp b/src/activities/settings/SettingsActivity.cpp
+index 8938844..83847c9 100644
+--- a/src/activities/settings/SettingsActivity.cpp
++++ b/src/activities/settings/SettingsActivity.cpp
+@@ -36,6 +36,7 @@
+ #include "activities/network/WifiSelectionActivity.h"
+ #include "activities/util/IntervalSelectionActivity.h"
+ #include "components/UITheme.h"
++#include "components/HomeThemeArt.h"
+ #include "components/UIThemeTokens.h"
+ #include "components/UiAppHelpers.h"
+ #include "fontIds.h"
+@@ -154,6 +155,12 @@ SettingsActivity::SettingsActivity(GfxRenderer& renderer, MappedInputManager& ma
+                                    const SettingsSection section)
+     : UiListActivity("Settings", renderer, mappedInput), section(section) {}
+ 
++void SettingsActivity::drawChrome() {
++  UiListActivity::drawChrome();
++  const auto& metrics = UITheme::getInstance().getMetrics();
++  drawHomeThemeAccent(renderer, metrics.topPadding + metrics.headerHeight - 9);
++}
++
+ void SettingsActivity::onEnter() {
+   UiListActivity::onEnter();
+ 
+diff --git a/src/activities/settings/SettingsActivity.h b/src/activities/settings/SettingsActivity.h
+index 56b6b5c..1320907 100644
+--- a/src/activities/settings/SettingsActivity.h
++++ b/src/activities/settings/SettingsActivity.h
+@@ -216,5 +216,6 @@ class SettingsActivity final : public UiListActivity {
+  public:
+   SettingsActivity(GfxRenderer& renderer, MappedInputManager& mappedInput, SettingsSection section);
+   void onEnter() override;
++  void drawChrome() override;
+   void render(RenderLock&& lock) override;
+ };
+diff --git a/src/components/CoverGridHomeUi.cpp b/src/components/CoverGridHomeUi.cpp
+index 355ad43..556e471 100644
+--- a/src/components/CoverGridHomeUi.cpp
++++ b/src/components/CoverGridHomeUi.cpp
+@@ -10,13 +10,16 @@
+ 
+ #include "MappedInputManager.h"
+ #include "UITheme.h"
++#include "HomeThemeArt.h"
+ #include "icons/blocks.h"
+ #include "icons/book.h"
+ #include "icons/folder.h"
++#include "icons/gamepad.h"
+ #include "icons/library.h"
+ #include "icons/settings2.h"
+ #include "icons/transfer.h"
+ #include "util/BookProgress.h"
++#include "util/HomeDateTime.h"
+ 
+ namespace fui = freeink::ui;
+ namespace {
+@@ -113,6 +116,9 @@ void CoverGridHomeUi::draw(UiScreen& screen) {
+   // Reserve the band's slot in the flow (its content draws at a fixed screen
+   // position in drawHeaderBand); the slot doubles as padding above the heading.
+   screen.takeTop(UITheme::getInstance().getMetrics().batteryBarHeight, theme.spaceSm);
++  drawHomeDateTime(screen);
++  const auto& homeMetrics = UITheme::getInstance().getMetrics();
++  drawHomeThemeAccent(renderer, homeMetrics.topPadding + homeMetrics.batteryBarHeight + 2);
+   // Button boards run tighter above the tabs to make room for the top step.
+   const int16_t tabGap = BoardConfig::hasTouch() ? theme.spaceSm : static_cast<int16_t>(4);
+   const auto& board = BoardConfig::ACTIVE;
+@@ -154,6 +160,17 @@ void CoverGridHomeUi::draw(UiScreen& screen) {
+   drawHeaderBand();
+ }
+ 
++void CoverGridHomeUi::drawHomeDateTime(UiScreen& screen) {
++  char homeDateTime[40];
++  if (!formatHomeDateTime(homeDateTime, sizeof(homeDateTime))) return;
++
++  auto dateStyle = screen.theme().smallText;
++  dateStyle.align = fui::TextAlign::Right;
++  const int16_t lineHeight = screen.target().lineHeight(dateStyle.font);
++  const auto dateRect = screen.takeTop(lineHeight, screen.theme().spaceSm);
++  screen.target().text(dateRect, homeDateTime, dateStyle);
++}
++
+ void CoverGridHomeUi::drawHeaderBand() {
+   // The stock full-width band at the theme's topPadding, exactly like every
+   // pushed screen's header: the battery/clock hold one position across the
+@@ -283,9 +300,10 @@ void CoverGridHomeUi::drawGrid(UiScreen& screen) {
+ }
+ 
+ void CoverGridHomeUi::drawTabs(UiScreen& screen, fui::Rect rect) {
+-  static constexpr const uint8_t* ICONS[] = {FolderIcon, LibraryIcon, BlocksIcon, TransferIcon, Settings2Icon};
++  static constexpr const uint8_t* ICONS[] = {FolderIcon, LibraryIcon, BlocksIcon, TransferIcon, Settings2Icon,
++                                              GamepadIcon};
+   int count = 0;
+-  for (int i = 0; i < 5; ++i) {
++  for (int i = 0; i < 6; ++i) {
+     if (i == 2 && !hasOpds) continue;
+     auto& tab = tabItems[count];
+     tab.value = books->size() + count;
+diff --git a/src/components/CoverGridHomeUi.h b/src/components/CoverGridHomeUi.h
+index 181e0ac..c13157b 100644
+--- a/src/components/CoverGridHomeUi.h
++++ b/src/components/CoverGridHomeUi.h
+@@ -34,6 +34,7 @@ class CoverGridHomeUi final : public UiAppHost {
+   static void onAction(const freeink::ui::ActionEvent& event, void* user);
+   void draw(UiScreen& screen);
+   void drawHeaderBand();
++  void drawHomeDateTime(UiScreen& screen);
+   void drawEmpty(UiScreen& screen);
+   void drawCurrent(UiScreen& screen, freeink::ui::Rect rect, int coverRowHeight);
+   void drawGrid(UiScreen& screen);
+@@ -60,5 +61,5 @@ class CoverGridHomeUi final : public UiAppHost {
+   freeink::ui::CoverGridProps grid;
+   freeink::ui::Rect gridBounds{};
+   freeink::ui::TabBarProps tabs;
+-  std::array<freeink::ui::TabItem, 5> tabItems;
++  std::array<freeink::ui::TabItem, 6> tabItems;
+ };
+diff --git a/src/components/HomeThemeArt.cpp b/src/components/HomeThemeArt.cpp
+new file mode 100644
+index 0000000..cc10277
+--- /dev/null
++++ b/src/components/HomeThemeArt.cpp
+@@ -0,0 +1,127 @@
++#include "HomeThemeArt.h"
++
++#include <GfxRenderer.h>
++
++#include "CrossPointSettings.h"
++
++namespace {
++constexpr int ACCENT_WIDTH = 76;
++
++void star(const GfxRenderer& renderer, const int x, const int y) {
++  renderer.drawLine(x - 2, y, x + 2, y);
++  renderer.drawLine(x, y - 2, x, y + 2);
++}
++
++void dune(const GfxRenderer& renderer, const int x, const int y) {
++  renderer.drawLine(x, y + 7, x + 12, y + 1);
++  renderer.drawLine(x + 12, y + 1, x + 25, y + 6);
++  renderer.drawLine(x + 18, y + 8, x + 31, y + 3);
++  renderer.drawLine(x + 31, y + 3, x + 44, y + 8);
++  renderer.drawLine(x + 43, y + 7, x + 56, y + 2);
++}
++
++void tardis(const GfxRenderer& renderer, const int x, const int y) {
++  star(renderer, x + 5, y + 3);
++  renderer.drawRect(x + 24, y, 15, 9);
++  renderer.drawLine(x + 31, y + 1, x + 31, y + 8);
++  renderer.drawLine(x + 25, y + 3, x + 38, y + 3);
++  renderer.drawLine(x + 27, y + 6, x + 29, y + 6);
++  renderer.drawLine(x + 34, y + 6, x + 36, y + 6);
++  star(renderer, x + 51, y + 2);
++}
++
++void starWars(const GfxRenderer& renderer, const int x, const int y) {
++  renderer.drawLine(x + 2, y + 1, x + 18, y + 1);
++  renderer.drawLine(x + 8, y + 4, x + 27, y + 4);
++  renderer.drawLine(x + 1, y + 7, x + 15, y + 7);
++  renderer.drawLine(x + 35, y + 4, x + 58, y + 4, 2, true);
++  star(renderer, x + 30, y + 1);
++  star(renderer, x + 51, y + 8);
++}
++
++void harryPotter(const GfxRenderer& renderer, const int x, const int y) {
++  renderer.drawLine(x + 2, y + 8, x + 2, y + 4);
++  renderer.drawLine(x + 2, y + 4, x + 7, y + 4);
++  renderer.drawLine(x + 7, y + 4, x + 7, y + 1);
++  renderer.drawLine(x + 7, y + 1, x + 12, y + 1);
++  renderer.drawLine(x + 12, y + 1, x + 12, y + 8);
++  renderer.drawRect(x + 22, y + 3, 24, 6);
++  renderer.drawLine(x + 25, y + 3, x + 25, y);
++  renderer.drawLine(x + 33, y + 3, x + 33, y - 2);
++  renderer.drawLine(x + 42, y + 3, x + 42, y);
++  star(renderer, x + 54, y + 2);
++}
++
++void pacman(const GfxRenderer& renderer, const int x, const int y) {
++  renderer.drawLine(x + 1, y + 1, x + 20, y + 1);
++  renderer.drawLine(x + 1, y + 1, x + 1, y + 8);
++  renderer.drawLine(x + 7, y + 4, x + 15, y + 4);
++  renderer.drawLine(x + 15, y + 4, x + 15, y + 8);
++  renderer.drawLine(x + 20, y + 1, x + 20, y + 5);
++  renderer.drawLine(x + 27, y + 8, x + 27, y + 4);
++  renderer.drawLine(x + 27, y + 4, x + 34, y + 4);
++  renderer.drawLine(x + 40, y + 1, x + 40, y + 8);
++  renderer.drawLine(x + 40, y + 1, x + 57, y + 1);
++  renderer.fillRect(x + 47, y + 6, 2, 2);
++  renderer.fillRect(x + 54, y + 6, 2, 2);
++}
++
++void sonic(const GfxRenderer& renderer, const int x, const int y) {
++  renderer.drawLine(x + 1, y + 1, x + 18, y + 1);
++  renderer.drawLine(x + 5, y + 4, x + 22, y + 4);
++  renderer.drawLine(x + 1, y + 7, x + 15, y + 7);
++  renderer.drawRect(x + 32, y, 9, 9);
++  renderer.drawRect(x + 34, y + 2, 5, 5);
++  renderer.drawRect(x + 48, y, 9, 9);
++  renderer.drawRect(x + 50, y + 2, 5, 5);
++}
++
++void nasa(const GfxRenderer& renderer, const int x, const int y) {
++  renderer.drawLine(x + 1, y + 7, x + 15, y + 1);
++  renderer.drawLine(x + 15, y + 1, x + 31, y + 1);
++  renderer.drawLine(x + 31, y + 1, x + 48, y + 7);
++  renderer.drawLine(x + 1, y + 7, x + 16, y + 7);
++  renderer.drawLine(x + 16, y + 7, x + 31, y + 7);
++  renderer.drawLine(x + 31, y + 7, x + 48, y + 7);
++  renderer.drawLine(x + 52, y + 7, x + 57, y + 1);
++  renderer.drawLine(x + 57, y + 1, x + 62, y + 7);
++  renderer.drawLine(x + 54, y + 5, x + 60, y + 5);
++  star(renderer, x + 7, y + 1);
++}
++}  // namespace
++
++void drawHomeThemeAccent(const GfxRenderer& renderer, const int y) {
++  const uint8_t theme = SETTINGS.homeTheme;
++  if (theme == CrossPointSettings::HOME_THEME_CLASSIC || theme >= CrossPointSettings::HOME_THEME_COUNT) return;
++
++  const int width = renderer.getScreenWidth();
++  if (width < ACCENT_WIDTH + 8) return;
++  const int x = (width - ACCENT_WIDTH) / 2;
++  const int top = y;
++
++  switch (theme) {
++    case CrossPointSettings::HOME_THEME_DUNE:
++      dune(renderer, x + 9, top);
++      break;
++    case CrossPointSettings::HOME_THEME_DOCTOR_WHO:
++      tardis(renderer, x + 8, top);
++      break;
++    case CrossPointSettings::HOME_THEME_STAR_WARS:
++      starWars(renderer, x + 8, top);
++      break;
++    case CrossPointSettings::HOME_THEME_HARRY_POTTER:
++      harryPotter(renderer, x + 8, top);
++      break;
++    case CrossPointSettings::HOME_THEME_PACMAN:
++      pacman(renderer, x + 8, top);
++      break;
++    case CrossPointSettings::HOME_THEME_SONIC:
++      sonic(renderer, x + 8, top);
++      break;
++    case CrossPointSettings::HOME_THEME_NASA:
++      nasa(renderer, x + 6, top);
++      break;
++    default:
++      break;
++  }
++}
+diff --git a/src/components/HomeThemeArt.h b/src/components/HomeThemeArt.h
+new file mode 100644
+index 0000000..0b14ee3
+--- /dev/null
++++ b/src/components/HomeThemeArt.h
+@@ -0,0 +1,8 @@
++#pragma once
++
++class GfxRenderer;
++
++// Draws a compact, monochrome theme signature in the home/settings header.
++// The selected theme is persisted in CrossPointSettings::homeTheme. This is
++// intentionally separate from UITheme so book-reading screens are untouched.
++void drawHomeThemeAccent(const GfxRenderer& renderer, int y);
+diff --git a/src/components/icons/gamepad.h b/src/components/icons/gamepad.h
+new file mode 100644
+index 0000000..ca629df
+--- /dev/null
++++ b/src/components/icons/gamepad.h
+@@ -0,0 +1,18 @@
++#pragma once
++#include <cstdint>
++
++// size: 32x32
++// Monochrome gamepad icon, pre-rotated 90 CCW for GfxRenderer::drawIcon.
++static const uint8_t GamepadIcon[] = {
++    0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xE0, 0x07, 0xFF,
++    0xFF, 0xC0, 0x01, 0xFF, 0xFF, 0x80, 0x70, 0xFF, 0xFF, 0x80, 0x70, 0x7F,
++    0xFF, 0x80, 0x30, 0x7F, 0xFF, 0x80, 0x00, 0x7F, 0xFF, 0x87, 0x00, 0x7F,
++    0xFF, 0x87, 0x00, 0xFF, 0xFF, 0x83, 0x01, 0xFF, 0xFF, 0x80, 0x03, 0xFF,
++    0xFF, 0x80, 0x07, 0xFF, 0xFF, 0x80, 0x0F, 0xFF, 0xFF, 0x84, 0x8F, 0xFF,
++    0xFF, 0x84, 0x8F, 0xFF, 0xFF, 0x84, 0x8F, 0xFF, 0xFF, 0x84, 0x8F, 0xFF,
++    0xFF, 0x84, 0x8F, 0xFF, 0xFF, 0x80, 0x07, 0xFF, 0xFF, 0x80, 0x03, 0xFF,
++    0xFF, 0x80, 0x00, 0xFF, 0xFF, 0x81, 0x80, 0xFF, 0xFF, 0x81, 0x80, 0x7F,
++    0xFF, 0x87, 0xF0, 0x7F, 0xFF, 0x87, 0xF0, 0x7F, 0xFF, 0x81, 0x80, 0xFF,
++    0xFF, 0xC1, 0x80, 0xFF, 0xFF, 0xE0, 0x01, 0xFF, 0xFF, 0xF0, 0x07, 0xFF,
++    0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF
++};
+diff --git a/src/components/themes/BaseTheme.cpp b/src/components/themes/BaseTheme.cpp
+index 0854756..e6da072 100644
+--- a/src/components/themes/BaseTheme.cpp
++++ b/src/components/themes/BaseTheme.cpp
+@@ -377,14 +377,10 @@ void BaseTheme::applyHeaderStatus(const GfxRenderer& renderer, freeink::ui::Head
+   status.stripHeight = strip;
+   status.clockCentered = metrics.headerClockCentered;
+ 
+-  // Header clock, opposite the battery, on every screen that draws this band
+-  // (SETTINGS.clockShowInHeader). Themes whose title layout has no room for
+-  // the clock's left reserve opt out via headerShowsClock.
+-  static char clockText[10];
+-  if (metrics.headerShowsClock && SETTINGS.clockShowInHeader && halClock.isAvailable() &&
+-      halClock.formatTime(clockText, sizeof(clockText), SETTINGS.clockFormat == 1)) {
+-    status.clockText = clockText;
+-  }
++  // The current date/time is rendered by HomeDateTime on the Home screen and
++  // by ClockSettingsActivity in System settings. Do not inject it into the
++  // shared header: that would change the book-reading screen as well.
++
+ }
+ 
+ freeink::ui::Rect BaseTheme::headerBand(const GfxRenderer& renderer, const freeink::ui::Rect rect,
+diff --git a/src/components/themes/BaseTheme.h b/src/components/themes/BaseTheme.h
+index 15d060b..119f728 100644
+--- a/src/components/themes/BaseTheme.h
++++ b/src/components/themes/BaseTheme.h
+@@ -59,8 +59,8 @@ struct ThemeMetrics {
+   int headerUnderlineSize;  // bottom rule thickness (Lyra), 0 = none
+   int headerTitleAlign;     // 0 = left, 1 = center, 2 = right (fui::TextAlign order)
+   int headerBatterySide;    // 0 = right edge, 1 = left edge
+-  // Header clock opt-out for themes whose title layout can't spare the left
+-  // reserve (RoundedRaff); the user setting still governs the themes that can.
++  // Reserved legacy metric; Home date/time is drawn by HomeDateTime, not the
++  // shared header, so reader pages never inherit the Home clock.
+   bool headerShowsClock = true;
+   // Clock slot: centered on the band, or on the left after the back arrow.
+   bool headerClockCentered = true;
+@@ -147,7 +147,8 @@ enum UIIcon {
+   Hotspot,
+   Bookmark,
+   Usb,
+-  Blocks
++  Blocks,
++  Gamepad
+ };
+ 
+ // Default theme implementation (Classic Theme)
+@@ -254,14 +255,14 @@ class BaseTheme {
+   // grid from this, so hit bands always match the visuals (RoundedRaff derives
+   // its row height from the font, not the metrics table).
+   virtual int getMenuRowHeight(const GfxRenderer& renderer) const;
+-  // Also draws the wall clock opposite the battery when the user enabled
+-  // SETTINGS.clockShowInHeader and an RTC is present. On touch boards a
+-  // tappable back button leads the band (see HeaderBackTapTarget); root
+-  // screens that own their stack bottom pass backButton = false.
++  // Draws the shared battery/header chrome. Date and time are deliberately
++  // kept out of this generic header so the book-reading screen is unchanged;
++  // HomeDateTime owns the home-screen date/time. On touch boards a tappable
++  // back button leads the band (see HeaderBackTapTarget); root screens pass false.
+   virtual void drawHeader(const GfxRenderer& renderer, Rect rect, const char* title, const char* subtitle = nullptr,
+                           bool backButton = true) const;
+-  // Fill the battery/clock status chrome (settings + theme metrics) into
+-  // header props, so FUI-native screens drawing their own interactive header
++  // Fill the battery status chrome (settings + theme metrics) into header
++  // props, so FUI-native screens drawing their own interactive header
+   // carry the same band as drawHeader. Status text is styled with the
+   // FONT_LABEL slot (bound to the fixed small font by makeUiTarget and
+   // drawHeader). The label strings point at internal static buffers refreshed
+@@ -275,7 +276,7 @@ class BaseTheme {
+   // applyHeaderStatus.
+   static freeink::ui::Rect headerBand(const GfxRenderer& renderer, freeink::ui::Rect rect,
+                                       freeink::ui::HeaderProps& props);
+-  // Edge inset drawHeader uses for the clock/battery status line (detached
++  // Edge inset drawHeader uses for the battery status line (detached
+   // layouts hug the corner with a legacy 12px inset instead of the padding).
+   static int headerStatusInset();
+   virtual void drawSubHeader(const GfxRenderer& renderer, Rect rect, const char* label,
+diff --git a/src/components/themes/lyra/LyraTheme.cpp b/src/components/themes/lyra/LyraTheme.cpp
+index 3db995c..54d78ac 100644
+--- a/src/components/themes/lyra/LyraTheme.cpp
++++ b/src/components/themes/lyra/LyraTheme.cpp
+@@ -18,6 +18,7 @@
+ #include "components/icons/bookmark.h"
+ #include "components/icons/cover.h"
+ #include "components/icons/folder.h"
++#include "components/icons/gamepad.h"
+ #include "components/icons/hotspot.h"
+ #include "components/icons/library.h"
+ #include "components/icons/recent.h"
+@@ -60,6 +61,8 @@ const uint8_t* iconForName(UIIcon icon) {
+       return BookmarkIcon;
+     case UIIcon::Blocks:
+       return BlocksIcon;
++    case UIIcon::Gamepad:
++      return GamepadIcon;
+     default:
+       return nullptr;
+   }
+diff --git a/src/util/HomeDateTime.h b/src/util/HomeDateTime.h
+new file mode 100644
+index 0000000..fab0811
+--- /dev/null
++++ b/src/util/HomeDateTime.h
+@@ -0,0 +1,33 @@
++#pragma once
++
++#include <HalClock.h>
++#include <I18n.h>
++
++#include <cstdio>
++#include <ctime>
++
++#include "CrossPointSettings.h"
++
++inline bool formatHomeDateTime(char* buffer, const size_t bufferSize) {
++  if (!buffer || bufferSize == 0) return false;
++  buffer[0] = '\0';
++  if (!SETTINGS.clockShowInHeader) return false;
++
++  struct tm local{};
++  if (!halClock.isAvailable() || !halClock.localTime(local) || local.tm_year < 125 || local.tm_year > 199 ||
++      local.tm_wday < 0 || local.tm_wday > 6) {
++    return false;
++  }
++
++  static constexpr StrId WEEKDAYS[7] = {
++      StrId::STR_WEEKDAY_SUN_SHORT, StrId::STR_WEEKDAY_MON_SHORT, StrId::STR_WEEKDAY_TUE_SHORT,
++      StrId::STR_WEEKDAY_WED_SHORT, StrId::STR_WEEKDAY_THU_SHORT, StrId::STR_WEEKDAY_FRI_SHORT,
++      StrId::STR_WEEKDAY_SAT_SHORT,
++  };
++  char timeText[9];
++  if (!halClock.formatTime(timeText, sizeof(timeText), SETTINGS.clockFormat == 1)) return false;
++
++  const int written = snprintf(buffer, bufferSize, "%s %02d/%02d/%04d %s", I18N.get(WEEKDAYS[local.tm_wday]),
++                               local.tm_mday, local.tm_mon + 1, local.tm_year + 1900, timeText);
++  return written > 0 && static_cast<size_t>(written) < bufferSize;
++}
+diff --git a/test/CMakeLists.txt b/test/CMakeLists.txt
+index e1fe1b3..3e9dc0d 100644
+--- a/test/CMakeLists.txt
++++ b/test/CMakeLists.txt
+@@ -70,6 +70,7 @@ add_subdirectory(chapter_position)
+ add_subdirectory(book_metadata_cache)
+ add_subdirectory(home_button)
+ add_subdirectory(button_press_navigation)
++add_subdirectory(snake_game)
+ 
+ add_subdirectory(inflate_stream)
+ add_subdirectory(inflate_reader)
+diff --git a/test/snake_game/CMakeLists.txt b/test/snake_game/CMakeLists.txt
+new file mode 100644
+index 0000000..a48d56d
+--- /dev/null
++++ b/test/snake_game/CMakeLists.txt
+@@ -0,0 +1,10 @@
++add_executable(SnakeGameTest SnakeGameTest.cpp)
++
++target_include_directories(SnakeGameTest PRIVATE ../../src)
++
++target_link_libraries(SnakeGameTest PRIVATE
++  crosspoint_test_common
++  GTest::gtest_main
++)
++
++gtest_discover_tests(SnakeGameTest)
+diff --git a/test/snake_game/SnakeGameTest.cpp b/test/snake_game/SnakeGameTest.cpp
+new file mode 100644
+index 0000000..88481f9
+--- /dev/null
++++ b/test/snake_game/SnakeGameTest.cpp
+@@ -0,0 +1,116 @@
++#include <gtest/gtest.h>
++
++#include <array>
++#include <queue>
++
++#include "activities/games/SnakeGame.h"
++
++namespace {
++int firstDirectionToFood(const SnakeGame& game) {
++  const uint16_t start = game.headCell();
++  const uint16_t target = game.foodCell();
++  std::array<int, SnakeGame::CELL_COUNT> firstDirection{};
++  firstDirection.fill(-1);
++  std::array<bool, SnakeGame::CELL_COUNT> seen{};
++  std::queue<uint16_t> pending;
++  pending.push(start);
++  seen[start] = true;
++
++  static constexpr int DX[] = {0, 1, 0, -1};
++  static constexpr int DY[] = {-1, 0, 1, 0};
++  static constexpr SnakeGame::Direction DIRECTIONS[] = {
++      SnakeGame::Direction::Up, SnakeGame::Direction::Right, SnakeGame::Direction::Down, SnakeGame::Direction::Left};
++
++  const auto isOpposite = [](const SnakeGame::Direction a, const SnakeGame::Direction b) {
++    return (a == SnakeGame::Direction::Up && b == SnakeGame::Direction::Down) ||
++           (a == SnakeGame::Direction::Down && b == SnakeGame::Direction::Up) ||
++           (a == SnakeGame::Direction::Left && b == SnakeGame::Direction::Right) ||
++           (a == SnakeGame::Direction::Right && b == SnakeGame::Direction::Left);
++  };
++
++  while (!pending.empty() && !seen[target]) {
++    const uint16_t cell = pending.front();
++    pending.pop();
++    const int x = cell % SnakeGame::WIDTH;
++    const int y = cell / SnakeGame::WIDTH;
++    for (int direction = 0; direction < 4; ++direction) {
++      if (cell == start && isOpposite(DIRECTIONS[direction], game.direction())) continue;
++      const int nextX = x + DX[direction];
++      const int nextY = y + DY[direction];
++      if (nextX < 0 || nextX >= SnakeGame::WIDTH || nextY < 0 || nextY >= SnakeGame::HEIGHT) continue;
++      const uint16_t next = static_cast<uint16_t>(nextY * SnakeGame::WIDTH + nextX);
++      if (seen[next] || game.isObstacleCell(next) || (game.isSnakeCell(next) && next != start)) continue;
++      seen[next] = true;
++      firstDirection[next] = cell == start ? direction : firstDirection[cell];
++      pending.push(next);
++    }
++  }
++  return seen[target] ? firstDirection[target] : -1;
++}
++}  // namespace
++
++TEST(SnakeGame, WaitsForStartAndCanPause) {
++  SnakeGame game;
++  game.reset(1234);
++
++  EXPECT_EQ(game.state(), SnakeGame::State::Ready);
++  game.toggleStartPause();
++  EXPECT_EQ(game.state(), SnakeGame::State::Running);
++  game.toggleStartPause();
++  EXPECT_EQ(game.state(), SnakeGame::State::Paused);
++}
++
++TEST(SnakeGame, RejectsImmediateReverseDirection) {
++  SnakeGame game;
++  game.reset(42);
++  game.toggleStartPause();
++
++  const uint16_t before = game.headCell();
++  EXPECT_FALSE(game.setDirection(SnakeGame::Direction::Left));
++  EXPECT_TRUE(game.step());
++  EXPECT_EQ(game.headCell(), before + 1);
++  EXPECT_EQ(game.state(), SnakeGame::State::Running);
++}
++
++TEST(SnakeGame, WallCollisionEndsTheRun) {
++  SnakeGame game;
++  game.reset(7);
++  game.toggleStartPause();
++
++  for (int i = 0; i < 9; ++i) {
++    EXPECT_TRUE(game.step());
++    EXPECT_EQ(game.state(), SnakeGame::State::Running);
++  }
++  EXPECT_TRUE(game.step());
++  EXPECT_EQ(game.state(), SnakeGame::State::GameOver);
++}
++
++TEST(SnakeGame, FoodNeverSpawnsOnTheSnakeOrAnObstacle) {
++  SnakeGame game;
++  game.reset(9876);
++
++  EXPECT_LT(game.foodCell(), SnakeGame::CELL_COUNT);
++  EXPECT_FALSE(game.isSnakeCell(game.foodCell()));
++  EXPECT_FALSE(game.isObstacleCell(game.foodCell()));
++}
++
++
++TEST(SnakeGame, CompletesAllTenLevels) {
++  SnakeGame game;
++  game.reset(1234567);
++  game.toggleStartPause();
++
++  for (int tick = 0; tick < 20000 && game.score() < 50 && game.state() == SnakeGame::State::Running; ++tick) {
++    const int direction = firstDirectionToFood(game);
++    ASSERT_GE(direction, 0);
++    static constexpr SnakeGame::Direction DIRECTIONS[] = {
++        SnakeGame::Direction::Up, SnakeGame::Direction::Right, SnakeGame::Direction::Down,
++        SnakeGame::Direction::Left};
++    ASSERT_TRUE(game.setDirection(DIRECTIONS[direction]));
++    game.step();
++  }
++
++  EXPECT_EQ(game.state(), SnakeGame::State::Won);
++  EXPECT_EQ(game.level(), SnakeGame::LEVEL_COUNT);
++  EXPECT_EQ(game.score(), SnakeGame::LEVEL_COUNT * SnakeGame::FOODS_PER_LEVEL);
++}
