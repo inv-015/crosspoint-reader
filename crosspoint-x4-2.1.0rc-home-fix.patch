@@ -1,0 +1,187 @@
+diff --git a/lib/I18n/translations/portuguese-BR.yaml b/lib/I18n/translations/portuguese-BR.yaml
+index c2e8c3f..0b122c2 100644
+--- a/lib/I18n/translations/portuguese-BR.yaml
++++ b/lib/I18n/translations/portuguese-BR.yaml
+@@ -387,7 +387,7 @@ STR_HOME_THEME_HARRY_POTTER: "Harry Potter"
+ STR_HOME_THEME_PACMAN: "Pac-Man"
+ STR_HOME_THEME_SONIC: "Sonic"
+ STR_HOME_THEME_NASA: "NASA"
+-STR_UI_THEME: "Tema"
++STR_UI_THEME: "Tema da interface"
+ STR_THEME_CLASSIC: "Clássico"
+ STR_THEME_LYRA: "Lyra"
+ STR_THEME_ROUNDEDRAFF: "RoundedRaff"
+diff --git a/src/activities/home/HomeActivity.cpp b/src/activities/home/HomeActivity.cpp
+index c1bf54b..d0430f6 100644
+--- a/src/activities/home/HomeActivity.cpp
++++ b/src/activities/home/HomeActivity.cpp
+@@ -555,15 +555,25 @@ void HomeActivity::render(RenderLock&&) {
+       formatHomeDateTime(homeDateTime, sizeof(homeDateTime)) ? homeDateTime : nullptr;
+   int homeHeaderHeight = metrics.homeTopPadding - metrics.topPadding;
+ #if defined(FREEINK_DEVICE_X4) && FREEINK_DEVICE_X4
+-  const bool showHomeAccent = BoardConfig::ACTIVE.board == BoardConfig::Board::XteinkX4 &&
+-                              SETTINGS.homeTheme != CrossPointSettings::HOME_THEME_CLASSIC && homeHeaderHeight >= 48;
+-  if (showHomeAccent) homeHeaderHeight -= 10;
++  int homeAccentHeight = 0;
++  if (BoardConfig::ACTIVE.board == BoardConfig::Board::XteinkX4 &&
++      SETTINGS.homeTheme != CrossPointSettings::HOME_THEME_CLASSIC) {
++    const int statusBottom = BaseTheme::HEADER_STATUS_TOP + BaseTheme::HEADER_STATUS_HEIGHT +
++                             BoardConfig::ACTIVE.headerOffsetY;
++    const int available = metrics.homeTopPadding - statusBottom;
++    if (available >= 10) {
++      homeAccentHeight = std::min(available, std::max(10, renderer.getLineHeight(SMALL_FONT_ID) + 4));
++      homeHeaderHeight -= homeAccentHeight;
++    }
++  }
+ #endif
+   GUI.drawHeader(renderer, Rect{0, metrics.topPadding, pageWidth, homeHeaderHeight},
+                  metrics.homeContinueReadingInMenu && !recentBooks.empty() ? recentBooks[0].title.c_str() : nullptr,
+                  homeDateTimeText, false);
+ #if defined(FREEINK_DEVICE_X4) && FREEINK_DEVICE_X4
+-  if (showHomeAccent) drawHomeThemeAccent(renderer, metrics.topPadding + homeHeaderHeight);
++  if (homeAccentHeight > 0) {
++    drawHomeThemeAccent(renderer, metrics.topPadding + homeHeaderHeight, homeAccentHeight);
++  }
+ #endif
+ 
+   // Record the tile rect so storeCoverBuffer (called from the theme) knows
+diff --git a/src/activities/settings/SettingsActivity.cpp b/src/activities/settings/SettingsActivity.cpp
+index 617732e..eea2198 100644
+--- a/src/activities/settings/SettingsActivity.cpp
++++ b/src/activities/settings/SettingsActivity.cpp
+@@ -225,7 +225,7 @@ SettingsActivity::SettingsActivity(GfxRenderer& renderer, MappedInputManager& ma
+ void SettingsActivity::drawChrome() {
+   UiListActivity::drawChrome();
+   const auto& metrics = UITheme::getInstance().getMetrics();
+-  drawHomeThemeAccent(renderer, metrics.topPadding + metrics.headerHeight - 9);
++  drawHomeThemeAccent(renderer, metrics.topPadding + metrics.headerHeight - 10);
+ }
+ #endif
+ 
+diff --git a/src/components/CoverGridHomeUi.cpp b/src/components/CoverGridHomeUi.cpp
+index 26b4451..50a7aea 100644
+--- a/src/components/CoverGridHomeUi.cpp
++++ b/src/components/CoverGridHomeUi.cpp
+@@ -23,6 +23,7 @@
+ #include "icons/library.h"
+ #include "icons/settings2.h"
+ #include "icons/transfer.h"
++#include "fontIds.h"
+ #include "util/BookProgress.h"
+ #include "util/HomeDateTime.h"
+ 
+@@ -125,8 +126,9 @@ void CoverGridHomeUi::draw(UiScreen& screen) {
+ #if defined(FREEINK_DEVICE_X4) && FREEINK_DEVICE_X4
+   if (BoardConfig::ACTIVE.board == BoardConfig::Board::XteinkX4 &&
+       SETTINGS.homeTheme != CrossPointSettings::HOME_THEME_CLASSIC) {
+-    const auto accentRect = screen.takeTop(10, theme.spaceSm);
+-    drawHomeThemeAccent(renderer, accentRect.y);
++    const int16_t accentHeight = static_cast<int16_t>(std::max(10, renderer.getLineHeight(SMALL_FONT_ID) + 4));
++    const auto accentRect = screen.takeTop(accentHeight, theme.spaceSm);
++    drawHomeThemeAccent(renderer, accentRect.y, accentRect.height);
+   }
+ #endif
+   // Button boards run tighter above the tabs to make room for the top step.
+diff --git a/src/components/HomeThemeArt.cpp b/src/components/HomeThemeArt.cpp
+index 3c15fc0..8c718f5 100644
+--- a/src/components/HomeThemeArt.cpp
++++ b/src/components/HomeThemeArt.cpp
+@@ -3,8 +3,10 @@
+ 
+ #include <BoardConfig.h>
+ #include <GfxRenderer.h>
++#include <I18n.h>
+ 
+ #include "CrossPointSettings.h"
++#include "fontIds.h"
+ 
+ namespace {
+ constexpr int ACCENT_WIDTH = 76;
+@@ -37,8 +39,8 @@ void starWars(const GfxRenderer& renderer, const int x, const int y) {
+   renderer.drawLine(x + 8, y + 4, x + 27, y + 4);
+   renderer.drawLine(x + 1, y + 7, x + 15, y + 7);
+   renderer.drawLine(x + 35, y + 4, x + 58, y + 4, 2, true);
+-  star(renderer, x + 30, y + 1);
+-  star(renderer, x + 51, y + 8);
++  star(renderer, x + 30, y + 2);
++  star(renderer, x + 51, y + 7);
+ }
+ 
+ void harryPotter(const GfxRenderer& renderer, const int x, const int y) {
+@@ -49,7 +51,7 @@ void harryPotter(const GfxRenderer& renderer, const int x, const int y) {
+   renderer.drawLine(x + 12, y + 1, x + 12, y + 8);
+   renderer.drawRect(x + 22, y + 3, 24, 6);
+   renderer.drawLine(x + 25, y + 3, x + 25, y);
+-  renderer.drawLine(x + 33, y + 3, x + 33, y - 2);
++  renderer.drawLine(x + 33, y + 3, x + 33, y);
+   renderer.drawLine(x + 42, y + 3, x + 42, y);
+   star(renderer, x + 54, y + 2);
+ }
+@@ -88,19 +90,33 @@ void nasa(const GfxRenderer& renderer, const int x, const int y) {
+   renderer.drawLine(x + 52, y + 7, x + 57, y + 1);
+   renderer.drawLine(x + 57, y + 1, x + 62, y + 7);
+   renderer.drawLine(x + 54, y + 5, x + 60, y + 5);
+-  star(renderer, x + 7, y + 1);
++  star(renderer, x + 7, y + 2);
+ }
+ }  // namespace
+ 
+-void drawHomeThemeAccent(const GfxRenderer& renderer, const int y) {
++void drawHomeThemeAccent(const GfxRenderer& renderer, const int y, const int height) {
+   if (BoardConfig::ACTIVE.board != BoardConfig::Board::XteinkX4) return;
+   const uint8_t theme = SETTINGS.homeTheme;
+   if (theme == CrossPointSettings::HOME_THEME_CLASSIC || theme >= CrossPointSettings::HOME_THEME_COUNT) return;
+ 
+   const int width = renderer.getScreenWidth();
+-  if (width < ACCENT_WIDTH + 8) return;
+-  const int x = (width - ACCENT_WIDTH) / 2;
+-  const int top = y;
++  if (height < 10 || width < ACCENT_WIDTH + 8) return;
++  static constexpr StrId labels[] = {
++      StrId::STR_THEME_CLASSIC, StrId::STR_HOME_THEME_DUNE, StrId::STR_HOME_THEME_DOCTOR_WHO,
++      StrId::STR_HOME_THEME_STAR_WARS, StrId::STR_HOME_THEME_HARRY_POTTER, StrId::STR_HOME_THEME_PACMAN,
++      StrId::STR_HOME_THEME_SONIC, StrId::STR_HOME_THEME_NASA,
++  };
++  static_assert(sizeof(labels) / sizeof(labels[0]) == CrossPointSettings::HOME_THEME_COUNT);
++  const char* label = I18N.get(labels[theme]);
++  const int textHeight = renderer.getLineHeight(SMALL_FONT_ID);
++  const int textWidth = renderer.getTextWidth(SMALL_FONT_ID, label);
++  const int groupWidth = ACCENT_WIDTH + 8 + textWidth;
++  const bool showLabel = height >= textHeight + 2 && groupWidth <= width - 16;
++  const int x = (width - (showLabel ? groupWidth : ACCENT_WIDTH)) / 2;
++  const int top = y + (height - 10) / 2;
++  if (showLabel) {
++    renderer.drawText(SMALL_FONT_ID, x + ACCENT_WIDTH + 8, y + (height - textHeight) / 2, label);
++  }
+ 
+   switch (theme) {
+     case CrossPointSettings::HOME_THEME_DUNE:
+diff --git a/src/components/HomeThemeArt.h b/src/components/HomeThemeArt.h
+index f5b6eae..56d0893 100644
+--- a/src/components/HomeThemeArt.h
++++ b/src/components/HomeThemeArt.h
+@@ -6,6 +6,6 @@ class GfxRenderer;
+ // Draws a compact, monochrome theme signature in the home/settings header.
+ // The selected theme is persisted in CrossPointSettings::homeTheme. This is
+ // intentionally separate from UITheme so book-reading screens are untouched.
+-void drawHomeThemeAccent(const GfxRenderer& renderer, int y);
++void drawHomeThemeAccent(const GfxRenderer& renderer, int y, int height = 10);
+ 
+ #endif  // standard X4/X3 C3 target
+diff --git a/src/components/themes/BaseTheme.cpp b/src/components/themes/BaseTheme.cpp
+index 2ac6914..700c1a5 100644
+--- a/src/components/themes/BaseTheme.cpp
++++ b/src/components/themes/BaseTheme.cpp
+@@ -439,6 +439,12 @@ void BaseTheme::drawHeader(const GfxRenderer& renderer, Rect rect, const char* t
+   // Battery chrome and its title reserve live in the FreeInkUI header component;
+   // this only fills the values from settings and metrics.
+   applyHeaderStatus(renderer, props);
++  // Home supplies its calendar text via the subtitle argument. The status
++  // strip draws it independently of the title (Lyra Home has no title).
++  if (!backButton && subtitle != nullptr) {
++    props.status.clockText = subtitle;
++    props.rightLabel = nullptr;
++  }
+   // Callers pass a full-width header rect; headerBand fits it to the board's bezel.
+   const fui::Rect band = headerBand(renderer,
+                                     fui::Rect{static_cast<int16_t>(rect.x), static_cast<int16_t>(rect.y),
